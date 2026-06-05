@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SongBook Pro - Perform & Organize Chords</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <!-- Secure Login Gate Overlay -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-card">
+      <div class="logo-section" style="justify-content: center; margin-bottom: 24px;">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </div>
+        <span class="logo-title">SongBook Pro</span>
+      </div>
+      <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 8px;">Stage Portal Secure Gate</h2>
+      <p style="font-size: 13px; color: var(--text-secondary); text-align: center; margin-bottom: 24px;">Please authenticate to access your chords database.</p>
+      
+      <div class="modal-form-group">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" class="editor-input" placeholder="Enter username">
+      </div>
+      <div class="modal-form-group" style="margin-bottom: 24px;">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" class="editor-input" placeholder="Enter password" onkeydown="if(event.key === 'Enter') validateLogin()">
+      </div>
+      
+      <button class="primary-btn" style="width: 100%; padding: 14px; font-size: 15px; border-radius: 12px;" onclick="validateLogin()">
+        Unlock Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- Background Glows -->
+  <div style="position: absolute; top: -10%; left: 30%; width: 50vw; height: 50vw; background: radial-gradient(circle, hsla(180, 100%, 45%, 0.08) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 1;"></div>
+  <div style="position: absolute; bottom: -10%; right: 10%; width: 40vw; height: 40vw; background: radial-gradient(circle, hsla(270, 95%, 65%, 0.06) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 1;"></div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation (Desktop) -->
+    <aside class="sidebar">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </div>
+        <span class="logo-title">SongBook Pro</span>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item active" id="nav-library-link">
+          <button onclick="switchView('library')">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V5A2.5 2.5 0 0 1 6.5 2.5H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>
+            <span>Library</span>
+          </button>
+        </li>
+        <li class="nav-item" id="nav-editor-link">
+          <button onclick="openNewSongEditor()">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>New Song</span>
+          </button>
+        </li>
+        <li class="nav-item" id="nav-import-link-desktop">
+          <button onclick="openImportModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Import / Backup</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-divider"></div>
+      
+      <span class="sidebar-section-title">Setlists</span>
+      <ul class="setlist-list" id="setlist-menu-list">
+        <!-- Rendered dynamically -->
+      </ul>
+
+      <button class="add-setlist-btn" onclick="openCreateSetlistModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>New Setlist</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Theme" style="margin-right: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="theme-btn-icon">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="secondary-btn" onclick="handleLogout()" style="padding: 6px 12px; font-size: 11px; border-radius: 8px; border-color: rgba(239, 68, 68, 0.2); color: hsl(355, 85%, 60%);">
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Bottom Navigation Bar (Mobile / Tablet) -->
+    <nav class="bottom-nav">
+      <button onclick="switchView('library')" id="btn-nav-library">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V5A2.5 2.5 0 0 1 6.5 2.5H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>
+        <span>Library</span>
+      </button>
+      <button onclick="openNewSongEditor()" id="btn-nav-new">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>New Song</span>
+      </button>
+      <button onclick="openSetlistsMobileView()" id="btn-nav-setlists">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        <span>Setlists</span>
+      </button>
+      <button onclick="openImportModal()" id="btn-nav-import">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span>Import</span>
+      </button>
+      <button onclick="handleLogout()" id="btn-nav-logout" style="color: hsl(355, 85%, 60%);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        <span>Log Out</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      
+      <!-- Top Header Area -->
+      <header class="top-header">
+        <div class="header-title-area">
+          <h1 id="page-title">Song Library</h1>
+        </div>
+        <div class="header-controls">
+          <div class="search-wrapper" id="search-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="library-search" class="search-input" placeholder="Search songs, artists, keys..." oninput="handleSearch()">
+          </div>
+        </div>
+      </header>
+
+      <!-- View: Song Library Dashboard -->
+      <section id="view-library" class="page-view active">
+        <div class="song-grid" id="song-grid-container">
+          <!-- Song cards rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- View: Setlist Mobile Lists -->
+      <section id="view-setlists-list" class="page-view">
+        <div class="setlist-detail-header" style="margin-bottom: 20px;">
+          <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800;">My Setlists</h2>
+          <button class="primary-btn" onclick="openCreateSetlistModal()">New Setlist</button>
+        </div>
+        <div class="setlist-song-list" id="mobile-setlists-container">
+          <!-- Rendered setlists on mobile -->
+        </div>
+      </section>
+
+      <!-- View: Song Reader / Performance View -->
+      <section id="view-reader" class="page-view" style="padding: 0;">
+        <div class="reader-container">
+          <div class="reader-header">
+            <div class="reader-song-info">
+              <h2 id="reader-song-title">Song Title</h2>
+              <p id="reader-song-artist">Artist Name</p>
+            </div>
+            <div class="reader-actions">
+              <button class="secondary-btn" style="border-color: rgba(239, 68, 68, 0.2); color: hsl(355, 85%, 60%);" id="reader-delete-btn" title="Delete Song">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="stroke: currentColor;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                Delete
+              </button>
+              <button class="secondary-btn" id="reader-edit-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Edit
+              </button>
+              <button class="secondary-btn" onclick="switchView('library')">
+                Close
+              </button>
+            </div>
+          </div>
+
+          <!-- Chord Sheet Display -->
+          <div class="chord-sheet-container" id="chord-sheet-container" onscroll="handleManualScroll()">
+            <div class="chord-sheet-content" id="chord-sheet-content">
+              <!-- Rendered ChordPro output -->
+            </div>
+          </div>
+
+          <!-- Floating Performance Control Bar -->
+          <div class="floating-control-bar">
+            <!-- Transpose Controls -->
+            <div class="control-group">
+              <span class="control-label">Key</span>
+              <button class="pill-btn" onclick="changeTranspose(-1)" title="Transpose Down">-</button>
+              <div class="transpose-value" id="transpose-val">0</div>
+              <button class="pill-btn" onclick="changeTranspose(1)" title="Transpose Up">+</button>
+            </div>
+
+            <!-- Font Zoom Controls -->
+            <div class="control-group">
+              <span class="control-label">Size</span>
+              <button class="pill-btn" onclick="adjustFontSize(-2)" title="Decrease text size">A-</button>
+              <button class="pill-btn" onclick="adjustFontSize(2)" title="Increase text size">A+</button>
+            </div>
+
+            <!-- Auto Scroll Controls -->
+            <div class="control-group">
+              <span class="control-label">Scroll</span>
+              <button class="play-btn" id="autoscroll-toggle-btn" onclick="toggleAutoScroll()" title="Start Autoscrolling">
+                <!-- Play Icon -->
+                <svg viewBox="0 0 24 24" id="autoscroll-icon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              </button>
+              <input type="range" class="range-slider" id="autoscroll-speed" min="1" max="100" value="20" oninput="updateScrollSpeed()" title="Scroll Speed">
+            </div>
+
+            <!-- Metronome Controls -->
+            <div class="control-group">
+              <span class="control-label">Tempo</span>
+              <button class="play-btn" id="metronome-toggle-btn" onclick="toggleMetronome()" title="Play Metronome" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); box-shadow: 0 4px 10px var(--accent-purple-glow);">
+                <svg viewBox="0 0 24 24" id="metronome-icon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              </button>
+              <div class="metronome-bpm" id="metronome-bpm-val">120</div>
+              <button class="pill-btn" onclick="changeBPM(-5)">-</button>
+              <button class="pill-btn" onclick="changeBPM(5)">+</button>
+              <button class="secondary-btn" style="padding: 6px 12px; font-size: 11px; border-radius: 12px;" onclick="tapMetronome()">Tap</button>
+              <div class="metronome-indicator" id="metronome-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Editor Split View -->
+      <section id="view-editor" class="page-view" style="padding: 0;">
+        <div class="editor-container">
+          <div class="editor-sidebar">
+            <div class="editor-toolbar">
+              <h3 style="font-size: 16px;">Song Editor</h3>
+              <div style="display: flex; gap: 8px;">
+                <button class="secondary-btn" id="editor-delete-btn" style="padding: 8px 16px; font-size: 13px; border-color: rgba(239, 68, 68, 0.2); color: hsl(355, 85%, 60%); display: none;">Delete</button>
+                <button class="secondary-btn" onclick="switchView('library')" style="padding: 8px 16px; font-size: 13px;">Cancel</button>
+                <button class="primary-btn" onclick="saveSongFromEditor()" style="padding: 8px 16px; font-size: 13px;">Save Song</button>
+              </div>
+            </div>
+            <div class="editor-meta-inputs">
+              <input type="text" id="editor-title" class="editor-input" placeholder="Song Title (e.g. Hotel California)">
+              <input type="text" id="editor-artist" class="editor-input" placeholder="Artist (e.g. Eagles)">
+              <input type="text" id="editor-key" class="editor-input" placeholder="Original Key (e.g. Am)">
+            </div>
+            <!-- Format helper buttons -->
+            <div style="padding: 8px 24px; border-bottom: 1px solid var(--border-light); display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="secondary-btn" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;" onclick="insertEditorTag('{title: }')">Title</button>
+              <button class="secondary-btn" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;" onclick="insertEditorTag('{artist: }')">Artist</button>
+              <button class="secondary-btn" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;" onclick="insertEditorTag('{key: }')">Key</button>
+              <button class="secondary-btn" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;" onclick="insertEditorTag('{soc}\n{eoc}')">Chorus</button>
+              <button class="secondary-btn" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;" onclick="insertEditorTag('{sov}\n{eov}')">Verse</button>
+              <button class="secondary-btn" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;" onclick="insertEditorTag('[]')">Chord</button>
+            </div>
+            <div class="editor-textarea-wrapper">
+              <textarea id="editor-textarea" class="editor-textarea" placeholder="Paste or type ChordPro format here...&#10;e.g.&#10;[Am] On a dark desert highway [E7] cool wind in my hair..." oninput="updateEditorPreview()"></textarea>
+            </div>
+          </div>
+          <!-- Real-time Render Preview -->
+          <div class="editor-preview" id="editor-preview-container">
+            <div class="chord-sheet-content" id="editor-preview-content">
+              <!-- Live Preview Output -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Setlist Detail Dashboard -->
+      <section id="view-setlist" class="page-view">
+        <div class="setlist-detail-header">
+          <div>
+            <h2 id="setlist-title" style="font-family: var(--font-display); font-size: 28px; font-weight: 800;">Setlist Title</h2>
+            <p id="setlist-count" style="color: var(--text-secondary); margin-top: 4px;">0 songs</p>
+          </div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="secondary-btn" onclick="openAddSongToSetlistModal()">Add Song to Setlist</button>
+            <button class="secondary-btn" style="border-color: rgba(239, 68, 68, 0.3); color: hsl(355, 85%, 60%);" onclick="deleteCurrentSetlist()">Delete Setlist</button>
+          </div>
+        </div>
+
+        <div class="setlist-song-list" id="setlist-song-list-container">
+          <!-- Rendered setlist songs -->
+        </div>
+      </section>
+
+      <!-- Bottom setlist navigation if reading from a setlist -->
+      <footer class="setlist-nav-bar" id="setlist-nav-bar" style="display: none;">
+        <button class="secondary-btn" onclick="navigateSetlist(-1)">
+          &larr; Prev Song
+        </button>
+        <span class="setlist-nav-info" id="setlist-nav-info">Song 1 of 5</span>
+        <button class="secondary-btn" onclick="navigateSetlist(1)">
+          Next Song &rarr;
+        </button>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Floating PWA Install Button -->
+  <button id="pwa-install-btn" class="secondary-btn" style="display: none; position: fixed; bottom: 96px; left: 24px; z-index: 800; border-radius: 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); border-color: var(--accent-cyan); background: var(--bg-glass-heavy); gap: 6px; padding: 10px 18px; font-size: 12px; color: var(--accent-cyan);">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+    Install App
+  </button>
+
+  <!-- Modal: Create Setlist -->
+  <div class="modal-overlay" id="modal-create-setlist">
+    <div class="modal-content">
+      <h3 class="modal-title">Create New Setlist</h3>
+      <div class="modal-form-group">
+        <label for="new-setlist-name">Setlist Name</label>
+        <input type="text" id="new-setlist-name" class="editor-input" placeholder="e.g. Sunday Morning Service">
+      </div>
+      <div class="modal-buttons">
+        <button class="secondary-btn" onclick="closeModal('modal-create-setlist')">Cancel</button>
+        <button class="primary-btn" onclick="createNewSetlist()">Create Setlist</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Song to Setlist -->
+  <div class="modal-overlay" id="modal-add-song-to-setlist">
+    <div class="modal-content">
+      <h3 class="modal-title">Add Song to Setlist</h3>
+      <div class="song-selector-list" id="song-selector-list">
+        <!-- List of songs to click -->
+      </div>
+      <div class="modal-buttons">
+        <button class="secondary-btn" onclick="closeModal('modal-add-song-to-setlist')">Close</button>
+        <button class="primary-btn" onclick="addSelectedSongToSetlist()">Add Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Options & Database Backups -->
+  <div class="modal-overlay" id="modal-import-songs">
+    <div class="modal-content">
+      <h3 class="modal-title">Import Chords & Databases</h3>
+      
+      <div class="import-zone" id="import-drag-zone" onclick="triggerFileInput()" style="border: 2px dashed var(--border-light); padding: 32px 16px; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(255, 255, 255, 0.02); transition: var(--transition-smooth); margin-bottom: 20px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 48px; height: 48px; stroke: var(--text-muted); margin-bottom: 12px; margin-left: auto; margin-right: auto;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <p style="font-weight: 500; font-size: 15px;">Drag & drop files here, or tap to browse</p>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Supports .cho, .crd, .chordpro, .txt, .json, .sbp, .sbpbackup</p>
+        <input type="file" id="import-file-input" style="display: none;" multiple accept=".sbp,.sbpbackup,.zip,.json,.cho,.crd,.chordpro,.txt" onchange="handleFileImport(event)">
+      </div>
+
+      <div style="height: 1px; background: var(--border-light); margin: 20px 0;"></div>
+
+      <h4 style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 12px;">Database Utilities</h4>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="secondary-btn" style="flex-grow: 1; justify-content: center; gap: 8px; padding: 10px 14px; font-size: 13px;" onclick="exportDatabaseBackup()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Export Database Backup
+        </button>
+      </div>
+
+      <div class="modal-buttons" style="margin-top: 24px;">
+        <button class="secondary-btn" onclick="closeModal('modal-import-songs')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JSZip for ZIP parsing (.sbp files) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- SQL.js for SQLite parsing (.sbp/.sbpbackup files) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
