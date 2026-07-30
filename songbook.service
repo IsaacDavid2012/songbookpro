@@ -1,0 +1,18 @@
+[Unit]
+Description=SongBook Pro Server
+After=network.target
+
+[Service]
+Type=simple
+User=isaac
+WorkingDirectory=/jarvis/code/songbook
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+EnvironmentFile=/jarvis/code/songbook/.env
+StandardOutput=append:/jarvis/code/songbook/songbook.log
+StandardError=append:/jarvis/code/songbook/songbook.log
+
+[Install]
+WantedBy=default.target

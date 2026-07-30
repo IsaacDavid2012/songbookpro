@@ -1,0 +1,26 @@
+========================================================================
+                      IPHONE / iOS INSTALLATION GUIDE
+========================================================================
+
+Because Apple requires a Mac computer running macOS with Xcode to compile
+native iOS app packages (.ipa files), a standalone installer file cannot
+be generated on this Linux build system.
+
+However, because the application is fully configured as a Progressive 
+Web App (PWA), you can install it on your iPhone in less than 30 seconds
+without needing any developer tools or installer files!
+
+HOW TO INSTALL ON IPHONE:
+-------------------------
+1. Open the Safari browser on your iPhone.
+2. Navigate to your hosted website URL (e.g., http://your-server-ip:3000
+   or your custom domain).
+3. Tap the "Share" button at the bottom of the screen (the square icon
+   with an arrow pointing up).
+4. Scroll down the menu options and tap "Add to Home Screen".
+5. Click "Add" in the top-right corner.
+
+The app icon will now appear on your iPhone home screen. Launching it from
+there will run the application in full-screen standalone mode (without 
+browser address bars or buttons), behaving exactly like a native app!
+========================================================================

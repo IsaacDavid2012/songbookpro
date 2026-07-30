@@ -1,150 +1,6 @@
 // --- SongBook Pro Web Client Core Logic ---
+// Songs are loaded from the server (SQLite via REST API) — no local defaults.
 
-// --- Default Library Sample Songs (ChordPro Format) ---
-const DEFAULT_SONGS = [
-  {
-    id: "song-1",
-    title: "Hotel California",
-    artist: "Eagles",
-    key: "Bm",
-    tempo: 74,
-    tags: ["Rock", "Classic", "70s"],
-    content: `{title: Hotel California}
-{artist: Eagles}
-{key: Bm}
-{tempo: 74}
-
-{sov}
-[Bm] On a dark desert highway, [F#] cool wind in my hair
-[A] Warm smell of colitas, [E] rising up through the air
-[G] Up ahead in the distance, [D] I saw a shimmering light
-[Em] My head grew heavy and my sight grew dim
-[F#] I had to stop for the night.
-{eov}
-
-{sov}
-There she stood in the doorway; [F#] I heard the mission bell
-[A] And I was thinking to myself, "This could be [E] heaven or this could be hell"
-[G] Then she lit up a candle [D] and she showed me the way
-[Em] There were voices down the corridor, [F#] I thought I heard them say...
-{eov}
-
-{soc}
-[G] Welcome to the Hotel Cali[D]fornia
-Such a [F#] lovely place (Such a lovely place), such a [Bm] lovely face
-[G] Plenty of room at the Hotel Cali[D]fornia
-Any [Em] time of year (Any time of year), you can [F#] find it here.
-{eoc}
-
-{sov}
-[Bm] Her mind is Tiffany-twisted, [F#] she got the Mercedes bends
-[A] She got a lot of pretty, pretty boys [E] she calls friends
-[G] How they dance in the courtyard, [D] sweet summer sweat
-[Em] Some dance to remember, [F#] some dance to forget.
-{eov}`
-  },
-  {
-    id: "song-2",
-    title: "Imagine",
-    artist: "John Lennon",
-    key: "C",
-    tempo: 76,
-    tags: ["Ballad", "Pop", "Classic"],
-    content: `{title: Imagine}
-{artist: John Lennon}
-{key: C}
-{tempo: 76}
-
-{sov}
-[C] Imagine there's no [Cmaj7] heaven [F]
-[C] It's easy if you [Cmaj7] try [F]
-[C] No hell be[Cmaj7]low us [F]
-[C] Above us, [Cmaj7] only sky [F]
-[F] Imagine [Am] all the peo[Dm7]ple [F]
-[G] Living for to[G7]day...
-{eov}
-
-{sov}
-[C] Imagine there's no [Cmaj7] countries [F]
-[C] It's not hard to [Cmaj7] do [F]
-[C] Nothing to kill or [Cmaj7] die for [F]
-[C] And no re[Cmaj7]ligion, too [F]
-[F] Imagine [Am] all the peo[Dm7]ple [F]
-[G] Living life in [G7] peace...
-{eov}
-
-{soc}
-[F] You may [G] say I'm a [C] dreamer [Cmaj7] [E] [E7]
-[F] But I'm [G] not the only [C] one [Cmaj7] [E] [E7]
-[F] I hope some [G] day you'll [C] join us [Cmaj7] [E] [E7]
-[F] And the [G] world will [C] be as one.
-{eoc}`
-  },
-  {
-    id: "song-3",
-    title: "Wonderwall",
-    artist: "Oasis",
-    key: "Em",
-    tempo: 87,
-    tags: ["90s", "Acoustic", "Sing-along"],
-    content: `{title: Wonderwall}
-{artist: Oasis}
-{key: Em}
-{tempo: 87}
-
-{sov}
-[Em7] Today is gonna be the day that they're [G] gonna throw it back to you [Dsus4] [A7sus4]
-[Em7] By now you should've somehow realized [G] what you gotta do [Dsus4] [A7sus4]
-[Em7] I don't believe that [G] anybody [Dsus4] feels the way I [A7sus4] do about you [Cadd9] now [Dsus4] [A7sus4]
-{eov}
-
-{sov}
-[Em7] Backbeat, the word is on the street that the [G] fire in your heart is out [Dsus4] [A7sus4]
-[Em7] I'm sure you've heard it all before, but you [G] never really had a doubt [Dsus4] [A7sus4]
-[Em7] I don't believe that [G] anybody [Dsus4] feels the way I [A7sus4] do about you [Em7] now [G] [Dsus4] [A7sus4]
-{eov}
-
-{sov}
-And [Cadd9] all the roads we have to [Dsus4] walk are winding [Em7]
-And [Cadd9] all the lights that lead us [Dsus4] there are blinding [Em7]
-[Cadd9] There are many things that [Dsus4] I would like to [G] say to you [D/F#]
-But I don't know [Em7] how [G] [A7sus4]
-{eov}
-
-{soc}
-Because [Cadd9] maybe, [Em7] [G]
-You're [Em7] gonna be the one that [Cadd9] saves me [Em7] [G]
-And [Em7] after [Cadd9] all, [Em7] [G]
-You're my [Em7] wonder[Cadd9]wall. [Em7] [G] [A7sus4]
-{eoc}`
-  },
-  {
-    id: "song-4",
-    title: "Amazing Grace",
-    artist: "Traditional",
-    key: "G",
-    tempo: 80,
-    tags: ["Hymn", "Classic"],
-    content: `{title: Amazing Grace}
-{artist: Traditional}
-{key: G}
-{tempo: 80}
-
-{sov}
-Amazing [G] grace! How [G7] sweet the [C] sound
-That [G] saved a wretch like [D] me!
-I [G] once was [G7] lost, but [C] now am [G] found;
-Was [Em] blind, but [D] now I [G] see.
-{eov}
-
-{sov}
-'Twas [G] grace that taught my [G7] heart to [C] fear,
-And [G] grace my fears re[D]lieved;
-How [G] precious [G7] did that [C] grace ap[G]pear
-The [Em] hour I [D] first be[G]lieved.
-{eov}`
-  }
-];
 
 // --- State Variables ---
 let songs = [];
@@ -173,88 +29,128 @@ let scrollAnimationFrameId = null;
 let readerFontSize = 16;
 let chordFontSize = 14;
 
-// --- Database Configuration (IndexedDB) ---
-const DB_NAME = 'SongBookProWebDB';
-const DB_VERSION = 1;
-let db = null;
-
-function initDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    
-    request.onerror = (e) => {
-      console.error("IndexedDB error:", e.target.error);
-      reject(e.target.error);
-    };
-
-    request.onsuccess = (e) => {
-      db = e.target.result;
-      console.log("IndexedDB Initialized Successfully.");
-      resolve(db);
-    };
-
-    request.onupgradeneeded = (e) => {
-      const database = e.target.result;
-      if (!database.objectStoreNames.contains('songs')) {
-        database.createObjectStore('songs', { keyPath: 'id' });
-      }
-      if (!database.objectStoreNames.contains('setlists')) {
-        database.createObjectStore('setlists', { keyPath: 'id' });
-      }
-      console.log("Database schema created/upgraded.");
-    };
-  });
+// --- REST API Client (replaces IndexedDB) ---
+// Token stored in localStorage — persists across reloads/browser sessions
+function getAuthToken() {
+  return localStorage.getItem('sbpro_token');
 }
 
-function getStoreData(storeName) {
-  return new Promise((resolve, reject) => {
-    if (!db) return reject("Database not initialized");
-    const transaction = db.transaction(storeName, 'readonly');
-    const store = transaction.objectStore(storeName);
-    const request = store.getAll();
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+function authHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${getAuthToken()}`
+  };
 }
 
-function saveToStore(storeName, data) {
-  return new Promise((resolve, reject) => {
-    if (!db) return reject("Database not initialized");
-    const transaction = db.transaction(storeName, 'readwrite');
-    const store = transaction.objectStore(storeName);
-    const request = store.put(data);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+function getApiUrl(path) {
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  let serverUrl = localStorage.getItem('sbpro_backend_url') || '';
+  if (!serverUrl) return path;
+  serverUrl = serverUrl.replace(/\/$/, '');
+  return `${serverUrl}${path}`;
 }
 
-function deleteFromStore(storeName, id) {
-  return new Promise((resolve, reject) => {
-    if (!db) return reject("Database not initialized");
-    const transaction = db.transaction(storeName, 'readwrite');
-    const store = transaction.objectStore(storeName);
-    const request = store.delete(id);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
+const api = {
+  async getSongs() {
+    const r = await fetch(getApiUrl('/api/songs'), { headers: authHeaders() });
+    if (r.status === 401) { handleLogout(); return []; }
+    if (!r.ok) throw new Error('Failed to fetch songs');
+    return r.json();
+  },
+  async saveSong(song) {
+    const r = await fetch(getApiUrl('/api/songs'), { method: 'POST', headers: authHeaders(), body: JSON.stringify(song) });
+    if (!r.ok) throw new Error('Failed to save song');
+    return r.json();
+  },
+  async deleteSong(id) {
+    const r = await fetch(getApiUrl(`/api/songs/${id}`), { method: 'DELETE', headers: authHeaders() });
+    if (!r.ok) throw new Error('Failed to delete song');
+    return r.json();
+  },
+  async getSetlists() {
+    const r = await fetch(getApiUrl('/api/setlists'), { headers: authHeaders() });
+    if (r.status === 401) { handleLogout(); return []; }
+    if (!r.ok) throw new Error('Failed to fetch setlists');
+    return r.json();
+  },
+  async saveSetlist(setlist) {
+    const r = await fetch(getApiUrl('/api/setlists'), { method: 'POST', headers: authHeaders(), body: JSON.stringify(setlist) });
+    if (!r.ok) throw new Error('Failed to save setlist');
+    return r.json();
+  },
+  async deleteSetlist(id) {
+    const r = await fetch(getApiUrl(`/api/setlists/${id}`), { method: 'DELETE', headers: authHeaders() });
+    if (!r.ok) throw new Error('Failed to delete setlist');
+    return r.json();
+  },
+  async bulkImport(data) {
+    const [sr, slr] = await Promise.all([
+      fetch(getApiUrl('/api/songs/bulk'), { method: 'POST', headers: authHeaders(), body: JSON.stringify({ songs: data.songs || [], replace: data.replace || false }) }),
+      fetch(getApiUrl('/api/setlists/bulk'), { method: 'POST', headers: authHeaders(), body: JSON.stringify({ setlists: data.setlists || [], replace: data.replace || false }) })
+    ]);
+    if (!sr.ok || !slr.ok) throw new Error('Bulk import failed');
+    return { songs: await sr.json(), setlists: await slr.json() };
+  },
+  async verifyToken() {
+    try {
+      const r = await fetch(getApiUrl('/api/auth/verify'), { headers: authHeaders() });
+      if (r.ok) return r.json();
+    } catch (err) {}
+    return null;
+  }
+};
 
 // --- Initialize App ---
 document.addEventListener('DOMContentLoaded', async () => {
-  checkAuth();
-  await loadData();
-  switchView('library');
+  // Show server URL input if running as a native app via Capacitor
+  if (window.Capacitor) {
+    const nativeServerGroup = document.getElementById('native-server-group');
+    if (nativeServerGroup) {
+      nativeServerGroup.style.display = 'block';
+      const savedServer = localStorage.getItem('sbpro_backend_url');
+      if (savedServer) {
+        document.getElementById('login-server-url').value = savedServer;
+      }
+    }
+  }
+
+  await checkAuth();
   initializeTheme();
   loadFontSizes();
   registerServiceWorker();
   setupPwaInstall();
   setupDragAndDrop();
+  setupSwipeNavigation();
 });
 
-// --- Service Worker & PWA Caching Registration ---
+// --- Performance Controls Panel Toggle ---
+function toggleControlsPanel() {
+  const panel    = document.getElementById('floating-control-bar');
+  const fab      = document.getElementById('controls-fab');
+  const backdrop = document.getElementById('controls-backdrop');
+  const isOpen   = panel.classList.contains('open');
+
+  if (isOpen) {
+    panel.classList.remove('open');
+    fab.classList.remove('open');
+    backdrop.classList.remove('open');
+  } else {
+    panel.classList.add('open');
+    fab.classList.add('open');
+    backdrop.classList.add('open');
+  }
+}
+
+function closeControlsPanel() {
+  const panel    = document.getElementById('floating-control-bar');
+  const fab      = document.getElementById('controls-fab');
+  const backdrop = document.getElementById('controls-backdrop');
+  if (panel) panel.classList.remove('open');
+  if (fab)   fab.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
+}
+
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js')
@@ -263,29 +159,105 @@ function registerServiceWorker() {
   }
 }
 
+// --- PWA Install Banner (home page, auto-hides after 20s) ---
+let _bannerTimer = null;
+let _bannerShown = false;
+
+function showInstallBanner() {
+  // Don't show if already installed, already shown this session, or no install support
+  if (_bannerShown) return;
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
+
+  const banner = document.getElementById('pwa-home-banner');
+  const progress = document.getElementById('pwa-banner-progress');
+  if (!banner) return;
+
+  _bannerShown = true;
+  banner.style.display = 'block';
+
+  // Start progress bar drain (CSS transition handles animation)
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (progress) progress.style.width = '0%';
+    });
+  });
+
+  // Auto-dismiss after 20 seconds
+  _bannerTimer = setTimeout(() => dismissInstallBanner(), 20000);
+}
+
+function dismissInstallBanner() {
+  const banner = document.getElementById('pwa-home-banner');
+  if (banner) {
+    banner.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+    banner.style.opacity = '0';
+    banner.style.transform = 'translateY(-8px)';
+    setTimeout(() => { banner.style.display = 'none'; }, 400);
+  }
+  if (_bannerTimer) { clearTimeout(_bannerTimer); _bannerTimer = null; }
+}
+
 // --- PWA Custom Home Installation Setup ---
 let deferredPrompt = null;
 function setupPwaInstall() {
+  const installSection = document.getElementById('pwa-login-install');
+  const installBtn     = document.getElementById('pwa-install-login-btn');
+  const iosGuide       = document.getElementById('pwa-ios-guide');
+
+  // Already installed as standalone — don't show anything
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    return;
+  }
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+  if (isIos && isSafari) {
+    // iOS Safari can't use beforeinstallprompt — show manual instructions
+    if (installSection) installSection.style.display = 'block';
+    if (iosGuide)       iosGuide.style.display = 'block';
+    return;
+  }
+
+  // Android / Chrome / Edge — wait for the install prompt event
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    const installBtn = document.getElementById('pwa-install-btn');
-    if (installBtn) {
-      installBtn.style.display = 'flex';
-      installBtn.onclick = () => {
-        installBtn.style.display = 'none';
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choice) => {
-          if (choice.outcome === 'accepted') {
-            console.log('User completed PWA installation');
-            showToast('App installed successfully!', 'success');
-          }
-          deferredPrompt = null;
-        });
-      };
-    }
+
+    if (installSection) installSection.style.display = 'block';
+    if (installBtn)     installBtn.style.display = 'flex';
+
+    // Show the home banner too
+    showInstallBanner();
+
+    // Also show the old floating install btn if it exists
+    const floatingBtn = document.getElementById('pwa-install-btn');
+    if (floatingBtn) floatingBtn.style.display = 'flex';
+  });
+
+  // Hide install UI once app is actually installed
+  window.addEventListener('appinstalled', () => {
+    if (installSection) installSection.style.display = 'none';
+    const floatingBtn = document.getElementById('pwa-install-btn');
+    if (floatingBtn) floatingBtn.style.display = 'none';
+    deferredPrompt = null;
+    showToast('SongBook Pro installed successfully! 🎵', 'success');
+    dismissInstallBanner();
   });
 }
+
+function triggerPwaInstall() {
+  if (!deferredPrompt) return;
+  const installBtn = document.getElementById('pwa-install-login-btn');
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then((choice) => {
+    if (choice.outcome === 'accepted') {
+      if (installBtn) installBtn.style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+}
+
 
 function setupDragAndDrop() {
   const dragZone = document.getElementById('import-drag-zone');
@@ -322,109 +294,188 @@ function setupDragAndDrop() {
   });
 }
 
-// --- Security Login Gate Logic ---
-function checkAuth() {
-  const isAuth = localStorage.getItem('sbpro_authenticated') === 'true';
-  const overlay = document.getElementById('login-overlay');
-  if (isAuth) {
-    if (overlay) overlay.classList.add('hidden');
+// --- Security Login Gate Logic (Server-Backed JWT) ---
+let currentUser = null;
+let authMode = 'login';
+
+function toggleAuthMode(e) {
+  if (e) e.preventDefault();
+  const title = document.getElementById('auth-title');
+  const desc = document.getElementById('auth-desc');
+  const submitBtn = document.getElementById('auth-submit-btn');
+  const toggleLink = document.getElementById('auth-toggle-link');
+  
+  if (authMode === 'login') {
+    authMode = 'register';
+    title.textContent = 'Create Your Account';
+    desc.textContent = 'Join the Stage Portal and start building your library.';
+    submitBtn.textContent = 'Create Account';
+    toggleLink.textContent = 'Already have an account? Log In';
   } else {
-    if (overlay) overlay.classList.remove('hidden');
+    authMode = 'login';
+    title.textContent = 'Stage Portal Secure Gate';
+    desc.textContent = 'Please authenticate to access your chords database.';
+    submitBtn.textContent = 'Unlock Dashboard';
+    toggleLink.textContent = 'Need an account? Sign Up';
   }
 }
 
-function validateLogin() {
+async function handleAuthAction() {
+  if (authMode === 'login') {
+    await validateLogin();
+  } else {
+    await handleSignup();
+  }
+}
+
+async function checkAuth() {
+  const token = localStorage.getItem('sbpro_token');
+  const overlay = document.getElementById('login-overlay');
+  if (token) {
+    const sessionUser = await api.verifyToken();
+    if (sessionUser && sessionUser.valid) {
+      if (overlay) overlay.classList.add('hidden');
+      currentUser = { username: sessionUser.user, isAdmin: sessionUser.isAdmin };
+      updateAdminNavVisibility();
+      await loadData();
+      switchView('library');
+      return;
+    }
+    // Token expired — clear it
+    localStorage.removeItem('sbpro_token');
+  }
+  currentUser = null;
+  updateAdminNavVisibility();
+  if (overlay) overlay.classList.remove('hidden');
+}
+
+function updateAdminNavVisibility() {
+  const adminLinkDesktop = document.getElementById('nav-admin-link');
+  const adminLinkMobile = document.getElementById('btn-nav-admin');
+  const showAdmin = currentUser && currentUser.isAdmin;
+  
+  if (adminLinkDesktop) adminLinkDesktop.style.display = showAdmin ? 'block' : 'none';
+  if (adminLinkMobile) adminLinkMobile.style.display = showAdmin ? 'block' : 'none';
+}
+
+async function validateLogin() {
   const user = document.getElementById('login-username').value.trim();
   const pass = document.getElementById('login-password').value.trim();
+  if (!user || !pass) { showToast('Enter username and password', 'error'); return; }
   
-  if (user === 'Isaac' && pass === 'IDC-201Two') {
-    localStorage.setItem('sbpro_authenticated', 'true');
-    checkAuth();
-    showToast("Access Granted. Stage Portal Unlocked!", "success");
-    // Clear forms
-    document.getElementById('login-username').value = '';
-    document.getElementById('login-password').value = '';
-  } else {
-    showToast("Invalid credentials. Try again.", "error");
+  if (window.Capacitor) {
+    const serverInput = document.getElementById('login-server-url');
+    if (serverInput) {
+      let serverUrl = serverInput.value.trim();
+      if (!serverUrl) {
+        showToast('Please enter your server address', 'error');
+        return;
+      }
+      if (!serverUrl.startsWith('http://') && !serverUrl.startsWith('https://')) {
+        serverUrl = 'http://' + serverUrl;
+      }
+      localStorage.setItem('sbpro_backend_url', serverUrl);
+    }
+  }
+
+  try {
+    const r = await fetch(getApiUrl('/api/auth/login'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, password: pass })
+    });
+    const data = await r.json();
+    if (r.ok) {
+      localStorage.setItem('sbpro_token', data.token);
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-overlay').classList.add('hidden');
+      currentUser = { username: data.username, isAdmin: data.isAdmin };
+      updateAdminNavVisibility();
+      await loadData();
+      switchView('library');
+      showToast('Access Granted. Stage Portal Unlocked!', 'success');
+    } else {
+      showToast(data.error || 'Invalid credentials. Try again.', 'error');
+    }
+  } catch (err) {
+    showToast('Cannot connect to server — is it running?', 'error');
+  }
+}
+
+async function handleSignup() {
+  const user = document.getElementById('login-username').value.trim();
+  const pass = document.getElementById('login-password').value.trim();
+  if (!user || !pass) { showToast('Enter username and password', 'error'); return; }
+
+  if (window.Capacitor) {
+    const serverInput = document.getElementById('login-server-url');
+    if (serverInput) {
+      let serverUrl = serverInput.value.trim();
+      if (!serverUrl) {
+        showToast('Please enter your server address', 'error');
+        return;
+      }
+      if (!serverUrl.startsWith('http://') && !serverUrl.startsWith('https://')) {
+        serverUrl = 'http://' + serverUrl;
+      }
+      localStorage.setItem('sbpro_backend_url', serverUrl);
+    }
+  }
+
+  try {
+    const r = await fetch(getApiUrl('/api/auth/register'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, password: pass })
+    });
+    const data = await r.json();
+    if (r.ok) {
+      localStorage.setItem('sbpro_token', data.token);
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-overlay').classList.add('hidden');
+      currentUser = { username: data.username, isAdmin: data.isAdmin };
+      updateAdminNavVisibility();
+      await loadData();
+      switchView('library');
+      showToast('Account created successfully! Welcome to Stage Portal.', 'success');
+    } else {
+      showToast(data.error || 'Registration failed.', 'error');
+    }
+  } catch (err) {
+    showToast('Cannot connect to server — is it running?', 'error');
   }
 }
 
 function handleLogout() {
-  localStorage.removeItem('sbpro_authenticated');
-  checkAuth();
-  showToast("Logged out successfully.", "info");
+  localStorage.removeItem('sbpro_token');
+  currentUser = null;
+  updateAdminNavVisibility();
+  document.getElementById('login-overlay').classList.remove('hidden');
+  songs = []; setlists = [];
+  renderLibrary(); renderSetlistsSidebar();
+  showToast('Logged out successfully.', 'info');
 }
 
-// --- Data Loader & Database Syncer ---
+// --- Data Loader (from Server) ---
 async function loadData() {
   try {
-    await initDB();
-    
-    let dbSongs = await getStoreData('songs');
-    let dbSetlists = await getStoreData('setlists');
-    
-    const localSongs = localStorage.getItem('sbpro_songs');
-    const localSetlists = localStorage.getItem('sbpro_setlists');
-    
-    if (dbSongs.length === 0) {
-      if (localSongs) {
-        songs = JSON.parse(localSongs);
-      } else {
-        songs = [...DEFAULT_SONGS];
-      }
-      for (const song of songs) {
-        await saveToStore('songs', song);
-      }
-    } else {
-      songs = dbSongs;
-    }
-
-    if (dbSetlists.length === 0) {
-      if (localSetlists) {
-        setlists = JSON.parse(localSetlists);
-      } else {
-        setlists = [
-          { id: "setlist-1", name: "Weekend Acoustic", songIds: ["song-3", "song-1"] }
-        ];
-      }
-      for (const set of setlists) {
-        await saveToStore('setlists', set);
-      }
-    } else {
-      setlists = dbSetlists;
-    }
+    showToast('Loading library from server...', 'info');
+    const [songsData, setlistsData] = await Promise.all([
+      api.getSongs(),
+      api.getSetlists()
+    ]);
+    songs = songsData;
+    setlists = setlistsData;
   } catch (err) {
-    console.error("IndexedDB load failed. Falling back to LocalStorage:", err);
-    const localSongs = localStorage.getItem('sbpro_songs');
-    const localSetlists = localStorage.getItem('sbpro_setlists');
-    songs = localSongs ? JSON.parse(localSongs) : [...DEFAULT_SONGS];
-    setlists = localSetlists ? JSON.parse(localSetlists) : [
-      { id: "setlist-1", name: "Weekend Acoustic", songIds: ["song-3", "song-1"] }
-    ];
+    console.error('Failed to load from server:', err);
+    showToast('Could not reach server — check connection', 'error');
+    songs = [];
+    setlists = [];
   }
-
   renderLibrary();
   renderSetlistsSidebar();
-}
-
-async function saveSongs() {
-  if (db) {
-    for (const song of songs) {
-      await saveToStore('songs', song);
-    }
-  } else {
-    localStorage.setItem('sbpro_songs', JSON.stringify(songs));
-  }
-}
-
-async function saveSetlists() {
-  if (db) {
-    for (const set of setlists) {
-      await saveToStore('setlists', set);
-    }
-  } else {
-    localStorage.setItem('sbpro_setlists', JSON.stringify(setlists));
-  }
 }
 
 // --- Theme Management ---
@@ -463,6 +514,7 @@ function switchView(viewName) {
   
   stopAutoScroll();
   stopMetronome();
+  closeControlsPanel();
 
   document.querySelectorAll('.page-view').forEach(view => {
     view.classList.remove('active');
@@ -511,6 +563,10 @@ function switchView(viewName) {
   } else if (viewName === 'setlists-list') {
     pageTitle.textContent = "My Setlists";
     searchWrapper.style.display = "none";
+  } else if (viewName === 'admin') {
+    pageTitle.textContent = "Admin Panel";
+    searchWrapper.style.display = "none";
+    loadAdminAccounts();
   } else {
     pageTitle.textContent = viewName === 'editor' ? "Song Editor" : "Performance Mode";
     searchWrapper.style.display = "none";
@@ -893,11 +949,91 @@ function navigateSetlist(direction) {
   if (newIndex >= 0 && newIndex < activeSetlist.songIds.length) {
     activeSetlistSongIndex = newIndex;
     openSongReader(activeSetlist.songIds[newIndex]);
-    updateSetlistNavInfo();
+    // updateSetlistNavInfo is called inside switchView via openSongReader, no need to duplicate
   } else {
-    showToast("End of setlist reached", "info");
+    showToast(direction > 0 ? 'Last song in setlist' : 'First song in setlist', 'info');
   }
 }
+
+// --- Touch Swipe Navigation (reader view) ---
+function setupSwipeNavigation() {
+  const container = document.getElementById('chord-sheet-container');
+  if (!container) return;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+
+  container.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  container.addEventListener('touchend', (e) => {
+    if (!activeSetlist) return; // Only swipe-navigate when in a setlist
+
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dt = Date.now() - touchStartTime;
+
+    const isHorizontal = Math.abs(dx) > Math.abs(dy) * 1.5; // must be more horizontal than vertical
+    const isLongEnough = Math.abs(dx) > 50;                  // at least 50px
+    const isFastEnough = dt < 500;                           // within 500ms
+
+    if (isHorizontal && isLongEnough && isFastEnough) {
+      if (dx < 0) {
+        // Swipe left → next song
+        showSwipeHint('next');
+        navigateSetlist(1);
+      } else {
+        // Swipe right → previous song
+        showSwipeHint('prev');
+        navigateSetlist(-1);
+      }
+    }
+  }, { passive: true });
+}
+
+function showSwipeHint(direction) {
+  const existing = document.getElementById('swipe-hint');
+  if (existing) existing.remove();
+
+  const hint = document.createElement('div');
+  hint.id = 'swipe-hint';
+  hint.innerHTML = direction === 'next'
+    ? '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>'
+    : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+
+  Object.assign(hint.style, {
+    position: 'fixed',
+    top: '50%',
+    [direction === 'next' ? 'right' : 'left']: '24px',
+    transform: 'translateY(-50%)',
+    background: 'rgba(13,15,20,0.85)',
+    backdropFilter: 'blur(12px)',
+    border: '1px solid rgba(0,230,210,0.3)',
+    color: 'var(--accent-cyan)',
+    borderRadius: '50%',
+    width: '52px',
+    height: '52px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: '200',
+    opacity: '0',
+    transition: 'opacity 0.15s ease',
+    pointerEvents: 'none',
+  });
+
+  document.body.appendChild(hint);
+  requestAnimationFrame(() => { hint.style.opacity = '1'; });
+  setTimeout(() => {
+    hint.style.opacity = '0';
+    setTimeout(() => hint.remove(), 200);
+  }, 500);
+}
+
 
 // --- Auto Scroll System ---
 function toggleAutoScroll() {
@@ -1108,97 +1244,102 @@ async function handleFileImport(event) {
   const files = event.target.files;
   if (!files || files.length === 0) return;
 
-  let songsAddedCount = 0;
-  let setlistsAddedCount = 0;
+  // Check if user wants to replace the entire library
+  const replaceMode = document.getElementById('import-replace-toggle')?.checked || false;
+
+  let allImportedSongs = [];
+  let allImportedSetlists = [];
 
   for (const file of files) {
     try {
       const extension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
-      
+
       if (extension === '.sbp' || extension === '.sbpbackup' || extension === '.zip') {
-        let imported = null;
-        try {
-          imported = await parseSbpBackup(file);
-        } catch (err) {
-          console.error("Backup file parsing failed:", err);
-          throw new Error("Could not parse file as ZIP, text-JSON, or SQLite backup");
-        }
-        
-        if (imported && imported.songs && imported.songs.length > 0) {
-          for (const s of imported.songs) {
-            const exists = songs.find(o => o.title === s.title);
-            if (!exists) {
-              songs.push(s);
-              await saveToStore('songs', s);
-              songsAddedCount++;
-            }
-          }
-        }
-        
-        if (imported && imported.setlists && imported.setlists.length > 0) {
-          for (const sl of imported.setlists) {
-            const exists = setlists.find(o => o.name === sl.name);
-            if (!exists) {
-              setlists.push(sl);
-              await saveToStore('setlists', sl);
-              setlistsAddedCount++;
-            }
-          }
-        }
+        const imported = await parseSbpBackup(file);
+        if (imported?.songs?.length)    allImportedSongs.push(...imported.songs);
+        if (imported?.setlists?.length) allImportedSetlists.push(...imported.setlists);
+
       } else if (extension === '.json') {
         const text = await readFileAsText(file);
         const backupData = JSON.parse(text);
         
-        if (backupData.songs && Array.isArray(backupData.songs)) {
-          for (const s of backupData.songs) {
-            const exists = songs.find(o => o.id === s.id);
-            if (!exists) {
-              songs.push(s);
-              await saveToStore('songs', s);
-              songsAddedCount++;
-            }
-          }
+        // 1. Check if it's a full DB backup containing .songs and .setlists
+        if (Array.isArray(backupData.songs) && Array.isArray(backupData.setlists)) {
+          allImportedSongs.push(...backupData.songs);
+          allImportedSetlists.push(...backupData.setlists);
+        } 
+        // 2. Check if it's a single setlist JSON with embedded song objects: { name, songs: [...] }
+        else if (typeof backupData === 'object' && backupData !== null && (backupData.name || backupData.title) && Array.isArray(backupData.songs)) {
+          const setlistName = backupData.name || backupData.title;
+          const setlistSongs = [];
+          
+          backupData.songs.forEach(s => {
+            const songId = s.id || ('song-' + Date.now() + Math.floor(Math.random() * 10000));
+            const songObj = {
+              id: String(songId),
+              title: s.title || "Untitled Imported Song",
+              artist: s.artist || "",
+              key: s.key || "C",
+              tempo: parseInt(s.tempo) || 100,
+              tags: s.tags || ["Imported Setlist"],
+              content: s.content || ""
+            };
+            setlistSongs.push(songObj);
+            allImportedSongs.push(songObj);
+          });
+          
+          allImportedSetlists.push({
+            id: 'setlist-' + Date.now() + Math.floor(Math.random() * 1000),
+            name: setlistName,
+            songIds: setlistSongs.map(s => s.id)
+          });
         }
-        if (backupData.setlists && Array.isArray(backupData.setlists)) {
-          for (const sl of backupData.setlists) {
-            const exists = setlists.find(o => o.id === sl.id);
-            if (!exists) {
-              setlists.push(sl);
-              await saveToStore('setlists', sl);
-              setlistsAddedCount++;
-            }
-          }
+        // 3. Check if it's a single setlist JSON with songIds: { name, songIds: [...] }
+        else if (typeof backupData === 'object' && backupData !== null && (backupData.name || backupData.title) && Array.isArray(backupData.songIds)) {
+          allImportedSetlists.push({
+            id: 'setlist-' + Date.now() + Math.floor(Math.random() * 1000),
+            name: backupData.name || backupData.title,
+            songIds: backupData.songIds.map(String)
+          });
         }
+        // 4. Check if it's a single setlist JSON referencing songTitles: { name, songTitles: [...] }
+        else if (typeof backupData === 'object' && backupData !== null && (backupData.name || backupData.title) && Array.isArray(backupData.songTitles)) {
+          const songIds = [];
+          backupData.songTitles.forEach(title => {
+            const found = songs.find(s => s.title.toLowerCase() === title.toLowerCase());
+            if (found) {
+              songIds.push(found.id);
+            }
+          });
+          allImportedSetlists.push({
+            id: 'setlist-' + Date.now() + Math.floor(Math.random() * 1000),
+            name: backupData.name || backupData.title,
+            songIds: songIds
+          });
+        }
+        // 5. Fallback: if it's just an array of songs
+        else if (Array.isArray(backupData)) {
+          allImportedSongs.push(...backupData);
+        }
+        // 6. Fallback: if it's a single song object
+        else if (typeof backupData === 'object' && backupData !== null) {
+          allImportedSongs.push(backupData);
+        }
+
       } else {
         const text = await readFileAsText(file);
-        
         let title = file.name.substring(0, file.name.lastIndexOf('.'));
-        let artist = "";
-        let key = "C";
-        
-        const titleMatch = text.match(/\{title:\s*([^\}]+)\}/i) || text.match(/\{t:\s*([^\}]+)\}/i);
+        let artist = '', key = 'C';
+        const titleMatch  = text.match(/\{title:\s*([^\}]+)\}/i)  || text.match(/\{t:\s*([^\}]+)\}/i);
         const artistMatch = text.match(/\{artist:\s*([^\}]+)\}/i) || text.match(/\{a:\s*([^\}]+)\}/i);
-        const keyMatch = text.match(/\{key:\s*([^\}]+)\}/i) || text.match(/\{k:\s*([^\}]+)\}/i);
-        
-        if (titleMatch) title = titleMatch[1].trim();
+        const keyMatch    = text.match(/\{key:\s*([^\}]+)\}/i)    || text.match(/\{k:\s*([^\}]+)\}/i);
+        if (titleMatch)  title  = titleMatch[1].trim();
         if (artistMatch) artist = artistMatch[1].trim();
-        if (keyMatch) key = keyMatch[1].trim();
-
-        const exists = songs.find(s => s.title.toLowerCase() === title.toLowerCase() && s.artist.toLowerCase() === artist.toLowerCase());
-        if (!exists) {
-          const newSong = {
-            id: "song-" + Date.now() + Math.floor(Math.random() * 1000),
-            title: title,
-            artist: artist,
-            key: key,
-            tempo: 100,
-            tags: ["Imported"],
-            content: text
-          };
-          songs.push(newSong);
-          await saveToStore('songs', newSong);
-          songsAddedCount++;
-        }
+        if (keyMatch)    key    = keyMatch[1].trim();
+        allImportedSongs.push({
+          id: 'song-' + Date.now() + Math.floor(Math.random() * 1000),
+          title, artist, key, tempo: 100, tags: ['Imported'], content: text
+        });
       }
     } catch (err) {
       console.error(`Error importing file ${file.name}:`, err);
@@ -1206,14 +1347,25 @@ async function handleFileImport(event) {
     }
   }
 
-  renderLibrary();
-  renderSetlistsSidebar();
-  closeModal('modal-import-songs');
-  
-  if (songsAddedCount > 0 || setlistsAddedCount > 0) {
-    showToast(`Successfully imported ${songsAddedCount} songs & ${setlistsAddedCount} setlists`, 'success');
-  } else {
-    showToast("No new songs or setlists were added", "info");
+  if (allImportedSongs.length === 0 && allImportedSetlists.length === 0) {
+    showToast('No song data found in the file(s)', 'info');
+    return;
+  }
+
+  try {
+    showToast('Saving to server database...', 'info');
+    await api.bulkImport({ songs: allImportedSongs, setlists: allImportedSetlists, replace: replaceMode });
+    // Reload from server to get the real persisted state
+    const [songsData, setlistsData] = await Promise.all([api.getSongs(), api.getSetlists()]);
+    songs = songsData;
+    setlists = setlistsData;
+    renderLibrary();
+    renderSetlistsSidebar();
+    closeModal('modal-import-songs');
+    showToast(`Imported ${allImportedSongs.length} songs & ${allImportedSetlists.length} setlists to server`, 'success');
+  } catch (err) {
+    console.error('Bulk import to server failed:', err);
+    showToast('Failed to save to server — check connection', 'error');
   }
 }
 
@@ -1456,7 +1608,7 @@ async function importSqliteBackup(arrayBuffer) {
                 const mapCols = mapQuery[0].columns.map(c => c.toLowerCase());
                 
                 const mapSetIdCol = mapCols.find(c => c.includes('set') || c.includes('playlist')) || mapCols[0];
-                const mapSongIdCol = mapCols.find(c.includes('song')) || mapCols[1];
+                const mapSongIdCol = mapCols.find(c => c.includes('song')) || mapCols[1];
                 
                 mapRows.forEach(mapRow => {
                   const sId = String(mapRow[mapCols.indexOf(mapSetIdCol)]);
@@ -1482,24 +1634,159 @@ async function importSqliteBackup(arrayBuffer) {
   });
 }
 
-function exportDatabaseBackup() {
-  const backup = {
-    songs: songs,
-    setlists: setlists
-  };
-  
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  
+async function exportSbpFile(filename, dbData) {
+  if (typeof JSZip === 'undefined') {
+    throw new Error('JSZip is not loaded. Cannot generate .sbp archive.');
+  }
+  const zip = new JSZip();
+  const fileContent = "1.0\n" + JSON.stringify(dbData);
+  zip.file("data", fileContent);
+  const blob = await zip.generateAsync({ type: "blob" });
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `songbookpro_backup_${Date.now()}.json`;
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
-  
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast("Database backup downloaded successfully", "success");
+}
+
+async function exportDatabaseBackup() {
+  showToast('Preparing backup...', 'info');
+  try {
+    const token = encodeURIComponent(getAuthToken());
+    const r = await fetch(getApiUrl(`/api/export/backup?token=${token}`));
+    if (!r.ok) throw new Error('Failed to fetch backup');
+    const data = await r.json();
+    
+    // Transform songs and setlists to SongBook Pro (.sbp) format
+    const KEYS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const idMap = {};
+    const exportedSongs = [];
+    
+    data.songs.forEach((s, idx) => {
+      const numericId = idx + 1;
+      idMap[s.id] = numericId;
+      const keyIndex = KEYS.indexOf(s.key);
+      exportedSongs.push({
+        Id: numericId,
+        name: s.title,
+        author: s.artist || '',
+        key: keyIndex !== -1 ? keyIndex : s.key,
+        TempoInt: s.tempo || 120,
+        content: s.content
+      });
+    });
+    
+    const exportedSets = data.setlists.map(setlist => {
+      const contents = setlist.songIds.map(sid => {
+        if (idMap[sid]) {
+          return { SongId: idMap[sid] };
+        }
+        return null;
+      }).filter(Boolean);
+      
+      return {
+        details: {
+          name: setlist.name
+        },
+        contents: contents
+      };
+    });
+    
+    const dbData = {
+      songs: exportedSongs,
+      sets: exportedSets
+    };
+    
+    const filename = `songbookpro_backup_${Date.now()}.sbp`;
+    await exportSbpFile(filename, dbData);
+    showToast('Backup successfully exported as .sbp!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Failed to export backup', 'error');
+  }
+}
+
+async function exportCurrentSong() {
+  if (!activeSong) {
+    showToast('No active song to export', 'error');
+    return;
+  }
+  
+  const KEYS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const keyIndex = KEYS.indexOf(activeSong.key);
+  
+  const dbData = {
+    songs: [
+      {
+        Id: 1,
+        name: activeSong.title,
+        author: activeSong.artist || '',
+        key: keyIndex !== -1 ? keyIndex : activeSong.key,
+        TempoInt: activeSong.tempo || 100,
+        content: activeSong.content
+      }
+    ]
+  };
+  
+  const filename = `${activeSong.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.sbp`;
+  try {
+    await exportSbpFile(filename, dbData);
+    showToast(`Exported "${activeSong.title}" as .sbp file`, 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Failed to generate .sbp file', 'error');
+  }
+}
+
+async function exportCurrentSetlist() {
+  if (!activeSetlist) {
+    showToast('No active setlist to export', 'error');
+    return;
+  }
+  
+  const KEYS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const setlistSongs = activeSetlist.songIds.map(id => songs.find(s => s.id === id)).filter(Boolean);
+  
+  const exportedSongs = [];
+  const contents = [];
+  
+  setlistSongs.forEach((s, idx) => {
+    const numericId = idx + 1;
+    const keyIndex = KEYS.indexOf(s.key);
+    exportedSongs.push({
+      Id: numericId,
+      name: s.title,
+      author: s.artist || '',
+      key: keyIndex !== -1 ? keyIndex : s.key,
+      TempoInt: s.tempo || 100,
+      content: s.content
+    });
+    contents.push({
+      SongId: numericId
+    });
+  });
+  
+  const dbData = {
+    songs: exportedSongs,
+    sets: [
+      {
+        details: {
+          name: activeSetlist.name
+        },
+        contents: contents
+      }
+    ]
+  };
+  
+  const filename = `setlist_${activeSetlist.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.sbp`;
+  try {
+    await exportSbpFile(filename, dbData);
+    showToast(`Exported setlist "${activeSetlist.name}" as .sbp file`, 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Failed to generate .sbp file', 'error');
+  }
 }
 
 // --- Editor Functions ---
@@ -1566,82 +1853,57 @@ function insertEditorTag(tagText) {
 }
 
 async function saveSongFromEditor() {
-  const title = document.getElementById('editor-title').value.trim();
+  const title  = document.getElementById('editor-title').value.trim();
   const artist = document.getElementById('editor-artist').value.trim();
-  const key = document.getElementById('editor-key').value.trim() || 'C';
-  let content = document.getElementById('editor-textarea').value;
-  
-  if (!title) {
-    showToast("Title is required", "error");
-    return;
-  }
-  
-  if (!content.includes('{title:') && !content.includes('{t:')) {
-    content = `{title: ${title}}\n` + content;
-  }
-  if (artist && !content.includes('{artist:') && !content.includes('{a:')) {
-    content = `{artist: ${artist}}\n` + content;
-  }
-  if (key && !content.includes('{key:') && !content.includes('{k:')) {
-    content = `{key: ${key}}\n` + content;
-  }
-  
-  if (editingSongId) {
-    const songIndex = songs.findIndex(s => s.id === editingSongId);
-    if (songIndex !== -1) {
-      songs[songIndex].title = title;
-      songs[songIndex].artist = artist;
-      songs[songIndex].key = key;
-      songs[songIndex].content = content;
-      await saveToStore('songs', songs[songIndex]);
+  const key    = document.getElementById('editor-key').value.trim() || 'C';
+  let content  = document.getElementById('editor-textarea').value;
+
+  if (!title) { showToast('Title is required', 'error'); return; }
+
+  if (!content.includes('{title:') && !content.includes('{t:'))   content = `{title: ${title}}\n` + content;
+  if (artist && !content.includes('{artist:') && !content.includes('{a:')) content = `{artist: ${artist}}\n` + content;
+  if (key    && !content.includes('{key:')   && !content.includes('{k:'))  content = `{key: ${key}}\n` + content;
+
+  try {
+    if (editingSongId) {
+      const songIndex = songs.findIndex(s => s.id === editingSongId);
+      if (songIndex !== -1) {
+        songs[songIndex] = { ...songs[songIndex], title, artist, key, content };
+        await api.saveSong(songs[songIndex]);
+      }
+      showToast(`Updated "${title}"`, 'success');
+    } else {
+      const newSong = { id: 'song-' + Date.now(), title, artist, key, tempo: 100, tags: ['My Songs'], content };
+      songs.push(newSong);
+      await api.saveSong(newSong);
+      showToast(`Added "${title}" to Library`, 'success');
     }
-    showToast(`Updated "${title}"`, "success");
-  } else {
-    const newSong = {
-      id: "song-" + Date.now(),
-      title: title,
-      artist: artist,
-      key: key,
-      tempo: 100,
-      tags: ["My Songs"],
-      content: content
-    };
-    songs.push(newSong);
-    await saveToStore('songs', newSong);
-    showToast(`Added "${title}" to Library`, "success");
+    renderLibrary();
+    switchView('library');
+  } catch (err) {
+    showToast('Failed to save song to server', 'error');
   }
-  
-  renderLibrary();
-  switchView('library');
 }
 
 async function deleteSong(songId) {
   const song = songs.find(s => s.id === songId);
   if (!song) return;
-  
-  if (confirm(`Are you sure you want to delete the song "${song.title}"?`)) {
-    // Remove from in-memory array
+  if (!confirm(`Delete "${song.title}"? This cannot be undone.`)) return;
+  try {
+    await api.deleteSong(songId);
     songs = songs.filter(s => s.id !== songId);
-    
-    // Remove from IndexedDB / LocalStorage
-    if (db) {
-      await deleteFromStore('songs', songId);
-    } else {
-      localStorage.setItem('sbpro_songs', JSON.stringify(songs));
+    // Remove from any setlists and persist
+    for (const sl of setlists) {
+      const before = sl.songIds.length;
+      sl.songIds = sl.songIds.filter(id => id !== songId);
+      if (sl.songIds.length !== before) await api.saveSetlist(sl);
     }
-    
-    // Clean setlists containing this song
-    setlists.forEach(setlist => {
-      setlist.songIds = setlist.songIds.filter(id => id !== songId);
-    });
-    await saveSetlists();
-    
-    showToast(`Deleted "${song.title}" from library`, 'info');
+    showToast(`Deleted "${song.title}"`, 'info');
     renderLibrary();
     renderSetlistsSidebar();
-    
-    // Redirect
     switchView('library');
+  } catch (err) {
+    showToast('Failed to delete song from server', 'error');
   }
 }
 
@@ -1653,49 +1915,34 @@ function openCreateSetlistModal() {
 
 async function createNewSetlist() {
   const name = document.getElementById('new-setlist-name').value.trim();
-  if (!name) {
-    showToast("Name is required", "error");
-    return;
-  }
-  
-  const newSetlist = {
-    id: "setlist-" + Date.now(),
-    name: name,
-    songIds: []
-  };
-  
-  setlists.push(newSetlist);
-  await saveToStore('setlists', newSetlist);
-  renderSetlistsSidebar();
-  closeModal('modal-create-setlist');
-  showToast(`Created setlist "${name}"`, "success");
-  
-  if (currentView === 'setlists-list') {
-    openSetlistsMobileView();
-  } else {
-    openSetlistDetail(newSetlist.id);
+  if (!name) { showToast('Name is required', 'error'); return; }
+  const newSetlist = { id: 'setlist-' + Date.now(), name, songIds: [] };
+  try {
+    await api.saveSetlist(newSetlist);
+    setlists.push(newSetlist);
+    renderSetlistsSidebar();
+    closeModal('modal-create-setlist');
+    showToast(`Created setlist "${name}"`, 'success');
+    if (currentView === 'setlists-list') openSetlistsMobileView();
+    else openSetlistDetail(newSetlist.id);
+  } catch (err) {
+    showToast('Failed to create setlist on server', 'error');
   }
 }
 
 async function deleteCurrentSetlist() {
   if (!activeSetlist) return;
-  
-  if (confirm(`Are you sure you want to delete the setlist "${activeSetlist.name}"?`)) {
+  if (!confirm(`Delete setlist "${activeSetlist.name}"?`)) return;
+  try {
+    await api.deleteSetlist(activeSetlist.id);
     setlists = setlists.filter(s => s.id !== activeSetlist.id);
-    if (db) {
-      await deleteFromStore('setlists', activeSetlist.id);
-    } else {
-      localStorage.setItem('sbpro_setlists', JSON.stringify(setlists));
-    }
     renderSetlistsSidebar();
     activeSetlist = null;
-    
-    if (currentView === 'setlist' && window.innerWidth <= 900) {
-      openSetlistsMobileView();
-    } else {
-      switchView('library');
-    }
-    showToast("Setlist deleted", "info");
+    if (currentView === 'setlist' && window.innerWidth <= 900) openSetlistsMobileView();
+    else switchView('library');
+    showToast('Setlist deleted', 'info');
+  } catch (err) {
+    showToast('Failed to delete setlist from server', 'error');
   }
 }
 
@@ -1744,27 +1991,30 @@ function toggleSelectSongForSetlist(songId) {
 }
 
 async function addSelectedSongToSetlist() {
-  if (selectedSongIdsForSetlist.length === 0) {
+  if (selectedSongIdsForSetlist.length === 0) { closeModal('modal-add-song-to-setlist'); return; }
+  try {
+    activeSetlist.songIds.push(...selectedSongIdsForSetlist);
+    await api.saveSetlist(activeSetlist);
+    renderSetlistSongs();
+    renderSetlistsSidebar();
     closeModal('modal-add-song-to-setlist');
-    return;
+    showToast(`Added ${selectedSongIdsForSetlist.length} song(s) to setlist`, 'success');
+  } catch (err) {
+    showToast('Failed to update setlist on server', 'error');
   }
-  
-  activeSetlist.songIds.push(...selectedSongIdsForSetlist);
-  await saveToStore('setlists', activeSetlist);
-  renderSetlistSongs();
-  renderSetlistsSidebar();
-  closeModal('modal-add-song-to-setlist');
-  showToast(`Added ${selectedSongIdsForSetlist.length} song(s) to setlist`, "success");
 }
 
 async function removeSongFromSetlist(index) {
   if (!activeSetlist) return;
-  
-  activeSetlist.songIds.splice(index, 1);
-  await saveToStore('setlists', activeSetlist);
-  renderSetlistSongs();
-  renderSetlistsSidebar();
-  showToast("Song removed from setlist", "info");
+  try {
+    activeSetlist.songIds.splice(index, 1);
+    await api.saveSetlist(activeSetlist);
+    renderSetlistSongs();
+    renderSetlistsSidebar();
+    showToast('Song removed from setlist', 'info');
+  } catch (err) {
+    showToast('Failed to update setlist on server', 'error');
+  }
 }
 
 // --- Helper Functions & Modals UI ---
@@ -1777,28 +2027,7 @@ function closeModal(modalId) {
 }
 
 function showToast(message, type = 'success') {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-  
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  
-  let icon = '';
-  if (type === 'success') {
-    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
-  } else if (type === 'error') {
-    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
-  } else {
-    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="9" x2="12.01" y2="9"></line></svg>`;
-  }
-  
-  toast.innerHTML = `${icon} <span>${escapeHTML(message)}</span>`;
-  container.appendChild(toast);
-  
-  setTimeout(() => {
-    toast.style.animation = 'slide-in 0.3s reverse forwards';
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
+  // Toast notifications disabled per user request
 }
 
 function escapeHTML(str) {
@@ -1812,4 +2041,71 @@ function escapeHTML(str) {
       '"': '&quot;'
     }[tag] || tag)
   );
+}
+
+// --- Admin Dashboard (User Management) ---
+async function loadAdminAccounts() {
+  const container = document.getElementById('admin-accounts-list');
+  if (!container) return;
+  
+  container.innerHTML = `<tr><td colspan="6" style="padding: 24px; text-align: center; color: var(--text-muted);">Loading accounts list...</td></tr>`;
+  
+  try {
+    const r = await fetch(getApiUrl('/api/admin/users'), { headers: authHeaders() });
+    if (!r.ok) throw new Error('Failed to fetch users');
+    const usersList = await r.json();
+    
+    if (usersList.length === 0) {
+      container.innerHTML = `<tr><td colspan="6" style="padding: 24px; text-align: center; color: var(--text-muted);">No accounts found.</td></tr>`;
+      return;
+    }
+    
+    container.innerHTML = usersList.map(u => {
+      const dateStr = new Date(u.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      const isSelf = currentUser && currentUser.username === u.username;
+      
+      const deleteBtn = isSelf 
+        ? `<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">Active Session</span>`
+        : `<button class="secondary-btn" onclick="deleteUserAccount('${u.id}', '${u.username}')" style="padding: 6px 12px; font-size: 12px; border-color: rgba(239, 68, 68, 0.2); color: hsl(355, 85%, 60%); border-radius: 8px;">Delete</button>`;
+        
+      return `
+        <tr style="border-bottom: 1px solid var(--border-light); hover: background-color: rgba(255,255,255,0.01);">
+          <td style="padding: 16px 24px; font-weight: 500; color: var(--text-primary);">${escapeHTML(u.username)}</td>
+          <td style="padding: 16px 24px;">
+            <span style="display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 20px; background: ${u.isAdmin ? 'rgba(0, 230, 210, 0.15)' : 'rgba(255, 255, 255, 0.05)'}; color: ${u.isAdmin ? 'var(--accent-cyan)' : 'var(--text-secondary)'};">
+              ${u.isAdmin ? 'Admin' : 'User'}
+            </span>
+          </td>
+          <td style="padding: 16px 24px; color: var(--text-secondary);">${dateStr}</td>
+          <td style="padding: 16px 24px; text-align: center; font-weight: 600; color: var(--text-primary);">${u.songCount}</td>
+          <td style="padding: 16px 24px; text-align: center; font-weight: 600; color: var(--text-primary);">${u.setlistCount}</td>
+          <td style="padding: 16px 24px; text-align: right;">${deleteBtn}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    container.innerHTML = `<tr><td colspan="6" style="padding: 24px; text-align: center; color: hsl(355, 85%, 60%);">Failed to load accounts. Please try again.</td></tr>`;
+  }
+}
+
+async function deleteUserAccount(id, username) {
+  if (!confirm(`Are you absolutely sure you want to delete user "${username}"?\nThis will permanently delete their account and all songs/setlists in their library.`)) {
+    return;
+  }
+  
+  try {
+    const r = await fetch(getApiUrl(`/api/admin/users/${id}`), {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (r.ok) {
+      showToast(`Deleted user account "${username}"`, 'success');
+      loadAdminAccounts();
+    } else {
+      const data = await r.json();
+      showToast(data.error || 'Failed to delete user', 'error');
+    }
+  } catch (err) {
+    showToast('Error connecting to server', 'error');
+  }
 }

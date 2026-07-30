@@ -1,0 +1,27 @@
+{
+  "name": "SongBook Pro",
+  "short_name": "SongBook",
+  "description": "Perform and organize chord sheets with transposing, autoscroll, metronome, and setlists.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#00e6d2",
+  "orientation": "any",
+  "categories": ["music", "productivity"],
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

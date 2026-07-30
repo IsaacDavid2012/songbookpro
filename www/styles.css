@@ -811,43 +811,111 @@ body {
   line-height: 1.5;
 }
 
-/* Floating Performance Controller (Spacious pill) */
-.floating-control-bar {
+/* ── Floating Controls FAB (toggle button) ── */
+.controls-fab {
   position: absolute;
   bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(13, 15, 20, 0.88);
-  backdrop-filter: blur(25px);
+  right: 32px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
   border: 1px solid var(--border-light);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  border-radius: 50px;
-  padding: 14px 32px;
+  background: rgba(13, 15, 20, 0.88);
+  backdrop-filter: blur(20px);
+  color: var(--text-secondary);
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 28px;
-  z-index: 100;
-  transition: var(--transition-bounce);
-  flex-wrap: wrap;
   justify-content: center;
+  z-index: 110;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition: var(--transition-bounce);
 }
 
-.floating-control-bar:hover {
-  border-color: rgba(255, 255, 255, 0.25);
+.controls-fab:hover {
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 8px 24px var(--accent-cyan-glow);
+  transform: scale(1.08);
 }
 
+.controls-fab.open {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 24px var(--accent-cyan-glow);
+}
+
+.controls-fab svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Collapsible Performance Control Panel ── */
+.floating-control-bar {
+  position: absolute;
+  bottom: 96px;
+  right: 32px;
+  width: 320px;
+  background: rgba(13, 15, 20, 0.94);
+  backdrop-filter: blur(30px);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 105;
+  overflow: hidden;
+  /* Hidden by default */
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-control-bar.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+/* Panel header row */
+.control-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* Each control row inside the panel */
 .control-group {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-right: 1px solid var(--border-light);
-  padding-right: 24px;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
 }
 
 .control-group:last-child {
-  border-right: none;
-  padding-right: 0;
+  border-bottom: none;
 }
+
+/* Backdrop to dismiss panel on outside click */
+.controls-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 104;
+}
+
+.controls-backdrop.open {
+  display: block;
+}
+
 
 .control-label {
   font-size: 11px;
@@ -1309,97 +1377,187 @@ body {
   backdrop-filter: blur(20px);
 }
 
-/* --- Responsive Layout Rules --- */
+/* ===================================================
+   RESPONSIVE LAYOUT — all screen sizes
+   =================================================== */
+
+/* --- Tablet & small desktop (481px – 900px) --- */
 @media (max-width: 900px) {
-  .sidebar {
-    display: none;
-  }
-  
-  .bottom-nav {
-    display: flex;
-  }
-  
-  .main-content {
-    height: calc(100vh - 72px);
-  }
-  
+  .sidebar { display: none; }
+  .bottom-nav { display: flex; }
+  .main-content { height: calc(100vh - 72px); }
+
   .top-header {
     height: auto;
-    padding: 16px 24px;
+    padding: 14px 20px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 10px;
   }
-  
-  .header-controls {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  
-  .search-wrapper {
-    flex-grow: 1;
-    width: auto;
-  }
-  
-  .page-view {
-    padding: 24px;
-  }
-  
+  .header-title-area h1 { font-size: 20px; }
+  .header-controls { width: 100%; }
+  .search-wrapper { flex-grow: 1; width: auto; }
+  .page-view { padding: 20px; }
+
   .song-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
   }
-  
-  .song-card {
-    padding: 24px;
-    min-height: 140px;
-  }
-  
-  .song-card-title {
-    font-size: 18px;
-  }
-  
+  .song-card { padding: 20px; min-height: 130px; }
+  .song-card-title { font-size: 17px; }
+
   .floating-control-bar {
     bottom: 84px;
-    width: 90%;
-    padding: 10px 16px;
-    gap: 12px;
+    width: calc(100% - 32px);
+    max-width: 700px;
+    border-radius: 20px;
+    padding: 12px 20px;
+    gap: 16px;
+    flex-wrap: wrap;
   }
-  
   .control-group {
     border-right: none;
     padding-right: 0;
-    justify-content: center;
-    width: 100%;
     border-bottom: 1px solid var(--border-light);
-    padding-bottom: 8px;
+    padding-bottom: 10px;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 140px;
   }
-  
-  .control-group:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-  
-  .chord-sheet-container {
-    padding: 24px 6%;
-  }
+  .control-group:last-child { border-bottom: none; padding-bottom: 0; }
 
-  .chord-sheet-content {
-    padding-bottom: 240px;
-  }
+  .chord-sheet-container { padding: 20px 5%; }
+  .chord-sheet-content { padding-bottom: 120px; }
 
+  /* FAB and panel on tablet */
+  .controls-fab { bottom: 90px; right: 20px; width: 48px; height: 48px; }
+  .floating-control-bar { bottom: 152px; right: 16px; width: calc(100vw - 32px); max-width: 420px; }
+
+  .reader-header { padding: 14px 20px; flex-wrap: wrap; gap: 12px; }
+  .reader-song-info h2 { font-size: 19px; }
+  .reader-actions { flex-wrap: wrap; gap: 8px; }
+  .reader-actions .secondary-btn { padding: 8px 14px; font-size: 13px; }
+
+  .modal-content { width: 92%; max-width: 480px; padding: 24px; }
+
+  .editor-container { flex-direction: column; }
+  .editor-sidebar, .editor-preview { width: 100%; height: 50%; }
+  .editor-meta-inputs { flex-wrap: wrap; }
+
+  .setlist-detail-header { flex-wrap: wrap; gap: 12px; }
+  .setlist-song-row { padding: 16px 20px; }
+  .song-row-details h4 { font-size: 16px; }
+
+  .toast-container { bottom: 88px; right: 16px; }
+  .login-card { width: 90%; max-width: 400px; padding: 32px 28px; }
+  .setlist-nav-bar { padding: 14px 20px; }
+}
+
+/* --- Phone (≤ 480px) --- */
+@media (max-width: 480px) {
+  .bottom-nav { height: 64px; padding: 0 4px; }
+  .bottom-nav button { font-size: 10px; width: 56px; }
+  .bottom-nav button svg { width: 22px; height: 22px; }
+
+  .main-content { height: calc(100vh - 64px); }
+
+  .top-header { padding: 12px 16px; }
+  .header-title-area h1 { font-size: 18px; }
+  .page-view { padding: 14px 12px; }
+
+  .song-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  .song-card { padding: 18px 16px; min-height: 120px; border-radius: 14px; }
+  .song-card-title { font-size: 16px; }
+  .song-card-artist { font-size: 13px; }
+
+  .pill-btn { width: 40px; height: 40px; font-size: 16px; }
+  .play-btn { width: 44px; height: 44px; }
+
+  .floating-control-bar {
+    bottom: 72px;
+    width: calc(100% - 24px);
+    border-radius: 16px;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .control-label { font-size: 10px; }
+  .transpose-value, .metronome-bpm { font-size: 16px; }
+  .range-slider { width: 80px; }
+
+  .chord-sheet-container { padding: 16px 4%; }
+  .chord-sheet-content { padding-bottom: 100px; }
+
+  /* FAB and panel on phone */
+  .controls-fab { bottom: 76px; right: 16px; width: 46px; height: 46px; }
+  .floating-control-bar { bottom: 132px; right: 8px; width: calc(100vw - 16px); border-radius: 16px; }
+  .reader-header { padding: 10px 14px; gap: 8px; }
+  .reader-song-info h2 { font-size: 16px; }
+  .reader-song-info p { font-size: 13px; }
+  .reader-actions { gap: 6px; }
+  .reader-actions .secondary-btn { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+
+  /* Modal slides up from bottom on phone */
+  .modal-overlay { align-items: flex-end; }
   .modal-content {
-    width: 90%;
-    padding: 24px;
-  }
-  
-  .editor-container {
-    flex-direction: column;
-  }
-  .editor-sidebar, .editor-preview {
     width: 100%;
-    height: 50%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .editor-container { flex-direction: column; }
+  .editor-sidebar { width: 100%; height: 100%; }
+  .editor-preview { display: none; }
+  .editor-meta-inputs { flex-direction: column; gap: 8px; padding: 12px 16px; }
+  .editor-toolbar { padding: 12px 16px; }
+  .editor-toolbar h3 { font-size: 14px; }
+
+  .setlist-detail-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .setlist-song-row { padding: 14px 16px; border-radius: 12px; }
+  .song-row-details h4 { font-size: 15px; }
+  .song-row-index { font-size: 16px; width: 22px; }
+
+  .primary-btn, .secondary-btn { padding: 10px 18px; font-size: 13px; }
+
+  .toast-container { bottom: 72px; right: 12px; left: 12px; }
+  .toast { min-width: unset; width: 100%; }
+
+  .login-card { width: 94%; padding: 28px 20px; border-radius: 18px; }
+  .setlist-nav-bar { padding: 12px 14px; }
+  .setlist-nav-bar .secondary-btn { padding: 8px 12px; font-size: 12px; }
+}
+
+/* --- iPad Pro / large tablet (901px – 1100px) --- */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .sidebar { width: 220px; padding: 20px; }
+  .logo-title { font-size: 17px; }
+  .song-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .top-header { padding: 0 28px; }
+  .page-view { padding: 28px; }
+  .chord-sheet-container { padding: 28px 6%; }
+}
+
+/* --- Large desktop (≥ 1400px) --- */
+@media (min-width: 1400px) {
+  .song-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 32px; }
+  .chord-sheet-container { padding: 48px 12%; }
+  .chord-sheet-content { max-width: 1000px; }
+}
+
+/* --- iPhone notch / home bar safe areas --- */
+@supports (padding: max(0px)) {
+  .bottom-nav {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    height: calc(64px + env(safe-area-inset-bottom));
+  }
+  .floating-control-bar {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .toast-container {
+    bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
+
