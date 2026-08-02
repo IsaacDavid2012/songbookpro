@@ -1,5 +1,12 @@
 {
   "appId": "com.isaacdavid.songbookpro",
   "appName": "SongBook Pro",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#0d0f14",
+      "style": "DARK"
+    }
+  }
 }

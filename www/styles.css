@@ -63,6 +63,13 @@ body.light-theme {
   -webkit-font-smoothing: antialiased;
 }
 
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+}
+
 body {
   font-family: var(--font-sans);
   background: radial-gradient(circle at 50% 0%, var(--bg-dark-secondary) 0%, var(--bg-dark) 100%);
@@ -70,6 +77,10 @@ body {
   min-height: 100vh;
   overflow: hidden;
   display: flex;
+  padding-top: var(--safe-area-top);
+  padding-bottom: var(--safe-area-bottom);
+  padding-left: var(--safe-area-left);
+  padding-right: var(--safe-area-right);
 }
 
 /* Custom Scrollbar */
