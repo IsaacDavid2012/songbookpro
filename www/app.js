@@ -45,6 +45,9 @@ function authHeaders() {
 function getApiUrl(path) {
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
   let serverUrl = localStorage.getItem('sbpro_backend_url') || '';
+  if (!serverUrl && (window.Capacitor || window.location.protocol === 'file:' || window.location.hostname === 'localhost')) {
+    serverUrl = 'https://chords.creativeclicks.art';
+  }
   if (!serverUrl) return path;
   serverUrl = serverUrl.replace(/\/$/, '');
   return `${serverUrl}${path}`;
@@ -378,7 +381,16 @@ async function validateLogin() {
   clearAuthError();
   const user = document.getElementById('login-username').value.trim();
   const pass = document.getElementById('login-password').value.trim();
+  const serverInput = document.getElementById('login-server-url');
   const submitBtn = document.getElementById('auth-submit-btn');
+
+  if (serverInput && serverInput.value.trim()) {
+    let sUrl = serverInput.value.trim().replace(/\/$/, '');
+    if (!sUrl.startsWith('http://') && !sUrl.startsWith('https://')) {
+      sUrl = 'https://' + sUrl;
+    }
+    localStorage.setItem('sbpro_backend_url', sUrl);
+  }
 
   if (!user || !pass) {
     showAuthError('Please enter both username and password.');
@@ -425,7 +437,16 @@ async function handleSignup() {
   clearAuthError();
   const user = document.getElementById('login-username').value.trim();
   const pass = document.getElementById('login-password').value.trim();
+  const serverInput = document.getElementById('login-server-url');
   const submitBtn = document.getElementById('auth-submit-btn');
+
+  if (serverInput && serverInput.value.trim()) {
+    let sUrl = serverInput.value.trim().replace(/\/$/, '');
+    if (!sUrl.startsWith('http://') && !sUrl.startsWith('https://')) {
+      sUrl = 'https://' + sUrl;
+    }
+    localStorage.setItem('sbpro_backend_url', sUrl);
+  }
 
   if (!user || !pass) {
     showAuthError('Please enter both username and password.');
