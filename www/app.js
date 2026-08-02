@@ -358,24 +358,36 @@ function updateAdminNavVisibility() {
   if (adminLinkMobile) adminLinkMobile.style.display = showAdmin ? 'block' : 'none';
 }
 
+function showAuthError(msg) {
+  const el = document.getElementById('login-error-msg');
+  if (el) {
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+}
+
+function clearAuthError() {
+  const el = document.getElementById('login-error-msg');
+  if (el) {
+    el.textContent = '';
+    el.style.display = 'none';
+  }
+}
+
 async function validateLogin() {
+  clearAuthError();
   const user = document.getElementById('login-username').value.trim();
   const pass = document.getElementById('login-password').value.trim();
-  if (!user || !pass) { showToast('Enter username and password', 'error'); return; }
-  
-  if (window.Capacitor) {
-    const serverInput = document.getElementById('login-server-url');
-    if (serverInput) {
-      let serverUrl = serverInput.value.trim();
-      if (!serverUrl) {
-        showToast('Please enter your server address', 'error');
-        return;
-      }
-      if (!serverUrl.startsWith('http://') && !serverUrl.startsWith('https://')) {
-        serverUrl = 'http://' + serverUrl;
-      }
-      localStorage.setItem('sbpro_backend_url', serverUrl);
-    }
+  const submitBtn = document.getElementById('auth-submit-btn');
+
+  if (!user || !pass) {
+    showAuthError('Please enter both username and password.');
+    return;
+  }
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Authenticating...';
   }
 
   try {
@@ -385,6 +397,7 @@ async function validateLogin() {
       body: JSON.stringify({ username: user, password: pass })
     });
     const data = await r.json();
+
     if (r.ok) {
       localStorage.setItem('sbpro_token', data.token);
       document.getElementById('login-username').value = '';
@@ -394,33 +407,34 @@ async function validateLogin() {
       updateAdminNavVisibility();
       await loadData();
       switchView('library');
-      showToast('Access Granted. Stage Portal Unlocked!', 'success');
     } else {
-      showToast(data.error || 'Invalid credentials. Try again.', 'error');
+      showAuthError(data.error || 'Invalid credentials. Please try again.');
     }
   } catch (err) {
-    showToast('Cannot connect to server — is it running?', 'error');
+    console.error('Login error:', err);
+    showAuthError('Cannot connect to server. Please check your connection.');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = authMode === 'login' ? 'Unlock Dashboard' : 'Create Account';
+    }
   }
 }
 
 async function handleSignup() {
+  clearAuthError();
   const user = document.getElementById('login-username').value.trim();
   const pass = document.getElementById('login-password').value.trim();
-  if (!user || !pass) { showToast('Enter username and password', 'error'); return; }
+  const submitBtn = document.getElementById('auth-submit-btn');
 
-  if (window.Capacitor) {
-    const serverInput = document.getElementById('login-server-url');
-    if (serverInput) {
-      let serverUrl = serverInput.value.trim();
-      if (!serverUrl) {
-        showToast('Please enter your server address', 'error');
-        return;
-      }
-      if (!serverUrl.startsWith('http://') && !serverUrl.startsWith('https://')) {
-        serverUrl = 'http://' + serverUrl;
-      }
-      localStorage.setItem('sbpro_backend_url', serverUrl);
-    }
+  if (!user || !pass) {
+    showAuthError('Please enter both username and password.');
+    return;
+  }
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating Account...';
   }
 
   try {
@@ -430,6 +444,7 @@ async function handleSignup() {
       body: JSON.stringify({ username: user, password: pass })
     });
     const data = await r.json();
+
     if (r.ok) {
       localStorage.setItem('sbpro_token', data.token);
       document.getElementById('login-username').value = '';
@@ -439,12 +454,17 @@ async function handleSignup() {
       updateAdminNavVisibility();
       await loadData();
       switchView('library');
-      showToast('Account created successfully! Welcome to Stage Portal.', 'success');
     } else {
-      showToast(data.error || 'Registration failed.', 'error');
+      showAuthError(data.error || 'Registration failed. Please try again.');
     }
   } catch (err) {
-    showToast('Cannot connect to server — is it running?', 'error');
+    console.error('Signup error:', err);
+    showAuthError('Cannot connect to server. Please check your connection.');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = authMode === 'login' ? 'Unlock Dashboard' : 'Create Account';
+    }
   }
 }
 
@@ -545,31 +565,37 @@ function switchView(viewName) {
     setlistNav.style.display = 'none';
   }
 
-  const searchWrapper = document.getElementById('search-wrapper');
+  const libraryToolbar = document.getElementById('library-toolbar');
   const pageTitle = document.getElementById('page-title');
+  const countBadge = document.getElementById('header-song-count');
 
   if (viewName === 'library') {
     pageTitle.textContent = "Song Library";
-    searchWrapper.style.display = "block";
+    if (libraryToolbar) libraryToolbar.style.display = "flex";
+    if (countBadge) countBadge.style.display = "inline-block";
     const sidebarLib = document.getElementById('nav-library-link');
     if (sidebarLib) sidebarLib.classList.add('active');
   } else if (viewName === 'setlist') {
     pageTitle.textContent = activeSetlist ? activeSetlist.name : "Setlist Details";
-    searchWrapper.style.display = "none";
+    if (libraryToolbar) libraryToolbar.style.display = "none";
+    if (countBadge) countBadge.style.display = "none";
     if (activeSetlist) {
       const setlistEl = document.getElementById(`sidebar-setlist-${activeSetlist.id}`);
       if (setlistEl) setlistEl.classList.add('active');
     }
   } else if (viewName === 'setlists-list') {
     pageTitle.textContent = "My Setlists";
-    searchWrapper.style.display = "none";
+    if (libraryToolbar) libraryToolbar.style.display = "none";
+    if (countBadge) countBadge.style.display = "none";
   } else if (viewName === 'admin') {
     pageTitle.textContent = "Admin Panel";
-    searchWrapper.style.display = "none";
+    if (libraryToolbar) libraryToolbar.style.display = "none";
+    if (countBadge) countBadge.style.display = "none";
     loadAdminAccounts();
   } else {
     pageTitle.textContent = viewName === 'editor' ? "Song Editor" : "Performance Mode";
-    searchWrapper.style.display = "none";
+    if (libraryToolbar) libraryToolbar.style.display = "none";
+    if (countBadge) countBadge.style.display = "none";
   }
 }
 
@@ -636,11 +662,10 @@ function renderChordLine(line, semitones = 0) {
   }
 
   for (const p of parts) {
-    // Ensure the lyric area is at least as wide as the chord pill needs.
-    // We pad with trailing spaces so adjacent chords don't crowd each other.
+    // Ensure the lyric area is at least as wide as the chord pill + horizontal padding needs.
+    // We pad with trailing spaces so adjacent chords don't crowd or overlap each other.
     let lyric = p.lyric;
-    // If lyric is empty or shorter than chord, add spacing
-    const minWidth = Math.max(p.chord.length + 1, lyric.length);
+    const minWidth = Math.max(p.chord.length + 3, lyric.length);
     const padded = lyric.padEnd(minWidth, '\u00A0'); // non-breaking spaces
     html += `<div class="chord-block">
       <div class="chord-name">${escapeHTML(p.chord)}</div>
@@ -702,6 +727,9 @@ function parseChordPro(content, semitones = 0) {
 // --- Library View Display ---
 function renderLibrary() {
   const container = document.getElementById('song-grid-container');
+  const countBadge = document.getElementById('header-song-count');
+  if (countBadge) countBadge.textContent = `${songs.length} song${songs.length !== 1 ? 's' : ''}`;
+  if (countBadge) countBadge.style.display = 'inline-block';
   container.innerHTML = '';
   
   if (songs.length === 0) {
@@ -741,6 +769,7 @@ function renderLibrary() {
 function handleSearch() {
   const query = document.getElementById('library-search').value.toLowerCase().trim();
   const container = document.getElementById('song-grid-container');
+  const countBadge = document.getElementById('header-song-count');
   container.innerHTML = '';
 
   const filtered = songs.filter(song => {
@@ -749,6 +778,11 @@ function handleSearch() {
            (song.key && song.key.toLowerCase().includes(query)) ||
            song.tags.some(tag => tag.toLowerCase().includes(query));
   });
+
+  if (countBadge) {
+    countBadge.textContent = `${filtered.length} of ${songs.length} song${songs.length !== 1 ? 's' : ''}`;
+    countBadge.style.display = 'inline-block';
+  }
 
   if (filtered.length === 0) {
     container.innerHTML = `
@@ -921,6 +955,7 @@ function openSongReader(songId) {
 function renderChordSheet() {
   const container = document.getElementById('chord-sheet-content');
   container.innerHTML = parseChordPro(activeSong.content, currentTranspose);
+  applyColumns();
 }
 
 function changeTranspose(amount) {
@@ -1110,6 +1145,35 @@ function applyFontSizes() {
   const root = document.documentElement;
   root.style.setProperty('--reader-font-size', `${readerFontSize}px`);
   root.style.setProperty('--chord-font-size', `${chordFontSize}px`);
+}
+
+// --- Column Choice Controls ---
+let currentColumns = parseInt(localStorage.getItem('sbpro_columns') || '0', 10);
+
+function setColumns(cols) {
+  currentColumns = cols;
+  localStorage.setItem('sbpro_columns', cols);
+  applyColumns();
+  const label = cols === 0 ? 'Auto' : `${cols} Column${cols > 1 ? 's' : ''}`;
+  showToast(`Layout set to ${label}`, 'info');
+}
+
+function applyColumns() {
+  const container = document.getElementById('chord-sheet-content');
+  if (!container) return;
+
+  container.classList.remove('cols-1', 'cols-2', 'cols-3');
+  if (currentColumns > 0) {
+    container.classList.add(`cols-${currentColumns}`);
+  }
+
+  // Update button active states
+  [0, 1, 2, 3].forEach(n => {
+    const btn = document.getElementById(`col-btn-${n}`);
+    if (btn) {
+      btn.classList.toggle('active', n === currentColumns);
+    }
+  });
 }
 
 // --- Precise Web Audio Metronome ---
@@ -2109,3 +2173,209 @@ async function deleteUserAccount(id, username) {
     showToast('Error connecting to server', 'error');
   }
 }
+
+// --- Search Online Functions ---
+let lastOnlineSearchQuery = '';
+let currentPreviewSongData = null;
+
+function openSearchOnlineModal() {
+  closeModal('modal-import-songs');
+  openModal('modal-search-online');
+  const input = document.getElementById('online-search-query');
+  if (input) {
+    input.focus();
+    if (input.value.trim() && input.value !== lastOnlineSearchQuery) {
+      handleOnlineSearch();
+    }
+  }
+}
+
+function toggleOnlineFilterPanel() {
+  const panel = document.getElementById('online-filters-panel');
+  const btn = document.getElementById('online-filter-toggle-btn');
+  if (!panel || !btn) return;
+
+  const isVisible = panel.style.display === 'block';
+  panel.style.display = isVisible ? 'none' : 'block';
+  btn.classList.toggle('active', !isVisible);
+}
+
+async function handleOnlineSearch() {
+  const queryInput = document.getElementById('online-search-query');
+  const resultsContainer = document.getElementById('online-search-results');
+  const siteSelect = document.getElementById('online-site-select');
+  const instrumentSelect = document.getElementById('online-instrument-select');
+
+  if (!queryInput || !resultsContainer) return;
+  const query = queryInput.value.trim();
+  if (!query) {
+    showToast('Please enter a song title or artist to search', 'info');
+    return;
+  }
+
+  lastOnlineSearchQuery = query;
+  const site = siteSelect ? siteSelect.value : 'all';
+  const instrument = instrumentSelect ? instrumentSelect.value : 'all';
+
+  resultsContainer.innerHTML = `
+    <div class="online-empty-state">
+      <div class="online-loading-spinner"></div>
+      <p>Searching ${site === 'all' ? 'online sources' : site}...</p>
+      <p>Filtering results for "${escapeHTML(query)}"</p>
+    </div>
+  `;
+
+  try {
+    const url = getApiUrl(`/api/online/search?q=${encodeURIComponent(query)}&site=${encodeURIComponent(site)}&instrument=${encodeURIComponent(instrument)}`);
+    const r = await fetch(url, { headers: authHeaders() });
+
+    if (!r.ok) {
+      throw new Error('Search request failed');
+    }
+
+    const data = await r.json();
+    const results = data.results || [];
+
+    if (results.length === 0) {
+      resultsContainer.innerHTML = `
+        <div class="online-empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border-light)" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <p>No songs found for "${escapeHTML(query)}"</p>
+          <p>Try checking your spelling or selecting "All Websites" / "All Instruments".</p>
+        </div>
+      `;
+      return;
+    }
+
+    resultsContainer.innerHTML = results.map(item => {
+      const siteClass = item.site === 'UltimateGuitar' ? 'ug' : 'wt';
+      const ratingBadge = item.rating ? `
+        <span class="online-badge-rating">
+          ★ ${item.rating} ${item.votes ? `(${item.votes})` : ''}
+        </span>
+      ` : '';
+
+      const keyBadge = item.key ? `<span class="online-badge-key">Key: ${escapeHTML(item.key)}</span>` : '';
+      const typeBadge = `<span class="online-badge-type">${escapeHTML(item.type || 'Guitar')}</span>`;
+
+      return `
+        <div class="online-search-card">
+          <div style="flex: 1; min-width: 0;">
+            <div class="online-badge-row">
+              <span class="online-badge-site ${siteClass}">${escapeHTML(item.site)}</span>
+              ${typeBadge}
+              ${keyBadge}
+              ${ratingBadge}
+            </div>
+            <h4 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHTML(item.title)}</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">By ${escapeHTML(item.artist)}</p>
+          </div>
+          
+          <button class="primary-btn" onclick="previewOnlineSong('${encodeURIComponent(item.url)}', '${encodeURIComponent(item.site)}')" style="padding: 9px 16px; font-size: 13px; border-radius: 10px; flex-shrink: 0; white-space: nowrap;">
+            Preview & Import
+          </button>
+        </div>
+      `;
+    }).join('');
+
+  } catch (err) {
+    console.error('Search online error:', err);
+    resultsContainer.innerHTML = `
+      <div class="online-empty-state">
+        <p style="color: hsl(355, 85%, 60%);">Failed to search online websites</p>
+        <p>Please check your server connection and try again.</p>
+      </div>
+    `;
+  }
+}
+
+async function previewOnlineSong(encodedUrl, encodedSite) {
+  const songUrl = decodeURIComponent(encodedUrl);
+  const site = decodeURIComponent(encodedSite);
+
+  const previewModal = document.getElementById('modal-preview-online-song');
+  const titleEl = document.getElementById('preview-online-title');
+  const artistEl = document.getElementById('preview-online-artist');
+  const contentEl = document.getElementById('preview-online-content');
+  const importBtn = document.getElementById('preview-import-btn');
+  const editBtn = document.getElementById('preview-edit-btn');
+
+  if (!previewModal) return;
+
+  titleEl.innerText = 'Loading song content...';
+  artistEl.innerText = site;
+  contentEl.innerHTML = `
+    <div class="online-empty-state" style="padding: 32px 0;">
+      <div class="online-loading-spinner"></div>
+      <p>Fetching chords from ${escapeHTML(site)}...</p>
+    </div>
+  `;
+
+  openModal('modal-preview-online-song');
+
+  try {
+    const fetchApiUrl = getApiUrl(`/api/online/fetch?url=${encodeURIComponent(songUrl)}&site=${encodeURIComponent(site)}`);
+    const r = await fetch(fetchApiUrl, { headers: authHeaders() });
+
+    if (!r.ok) {
+      throw new Error('Failed to fetch song details');
+    }
+
+    const data = await r.json();
+    currentPreviewSongData = data;
+
+    titleEl.innerText = data.title || 'Untitled Song';
+    artistEl.innerText = `Artist: ${data.artist || 'Unknown'} | Key: ${data.key || 'N/A'} | Source: ${site}`;
+
+    if (data.content) {
+      contentEl.innerHTML = parseChordPro(data.content, 0);
+    } else {
+      contentEl.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 20px;">No chord content found for this song.</p>`;
+    }
+
+    importBtn.onclick = () => importOnlineSong(data, false);
+    editBtn.onclick = () => importOnlineSong(data, true);
+
+  } catch (err) {
+    console.error('Error fetching online song preview:', err);
+    contentEl.innerHTML = `<p style="color: hsl(355, 85%, 60%); text-align: center; padding: 20px;">Failed to load song content from ${escapeHTML(site)}.</p>`;
+  }
+}
+
+async function importOnlineSong(songData, openInEditor = false) {
+  if (!songData || !songData.title) {
+    showToast('Cannot import empty song', 'error');
+    return;
+  }
+
+  const newSong = {
+    id: 'song-' + Date.now(),
+    title: songData.title,
+    artist: songData.artist || '',
+    key: songData.key || 'C',
+    tempo: 100,
+    tags: ['Imported Online'],
+    content: songData.content || ''
+  };
+
+  try {
+    songs.push(newSong);
+    await api.saveSong(newSong);
+    renderLibrary();
+
+    closeModal('modal-preview-online-song');
+    closeModal('modal-search-online');
+
+    showToast(`Successfully imported "${newSong.title}"`, 'success');
+
+    if (openInEditor) {
+      openSongEditor(newSong.id);
+    } else {
+      openSongViewer(newSong.id);
+    }
+  } catch (err) {
+    console.error('Failed to import online song:', err);
+    showToast('Failed to save imported song to server', 'error');
+  }
+}
+

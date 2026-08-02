@@ -28,11 +28,20 @@ const songsRouter    = require('./routes/songs');
 const setlistsRouter = require('./routes/setlists');
 const backupRouter   = require('./routes/backup');
 const adminRouter    = require('./routes/admin');
+const onlineRouter   = require('./routes/online');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
 // --- Middleware ---
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
 // Allow requests from any origin (needed when cloudflared proxies to a different domain)
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '50mb' }));
@@ -45,6 +54,7 @@ app.use('/api/auth',     authRouter);
 app.use('/api/songs',    songsRouter);
 app.use('/api/setlists', setlistsRouter);
 app.use('/api/admin',    adminRouter);
+app.use('/api/online',   onlineRouter);
 app.use('/api',          backupRouter);
 
 // Catch-all: serve index.html for any unmatched route (SPA support)

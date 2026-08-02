@@ -22,6 +22,14 @@
       "purpose": "any"
     }
   ],
-  "screenshots": [],
+  "file_handlers": [
+    {
+      "action": "/",
+      "name": "SongBook Pro Backup/Library",
+      "accept": {
+        "application/x-songbook-pro": [".sbp", ".sbpbackup"]
+      }
+    }
+  ],
   "prefer_related_applications": false
 }
