@@ -57,6 +57,16 @@ app.use('/api/admin',    adminRouter);
 app.use('/api/online',   onlineRouter);
 app.use('/api',          backupRouter);
 
+// Direct download route for APK file
+app.get('/download', (req, res) => {
+  const apkPath = path.join(__dirname, '..', 'www', 'songbookpro-latest.apk');
+  res.download(apkPath, 'SongBookPro.apk', (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).send('APK download file not found.');
+    }
+  });
+});
+
 // Catch-all: serve index.html for any unmatched route (SPA support)
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'www', 'index.html'));
